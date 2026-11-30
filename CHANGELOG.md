@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.1](https://github.com/tmux-revamped/tmux-kube-revamped/compare/v3.1.0...v3.1.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([01d74d3](https://github.com/tmux-revamped/tmux-kube-revamped/commit/01d74d323cdc3d0bc1d6942a5809ea608019a303))
+
 # [3.1.0](https://github.com/tmux-revamped/tmux-kube-revamped/compare/v3.0.0...v3.1.0) (2026-11-19)
 
 
