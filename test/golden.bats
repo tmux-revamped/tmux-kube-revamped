@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2030,SC2031
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -18,10 +17,11 @@ setup() {
 }
 
 transcript() {
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
   local flow="$1"
   shift
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/kube-revamped" "$@"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/kube-revamped" "$@"
   TRANSCRIPT="$(printf '$ kube-revamped%s\n%s\nexit %s\n' "${*:+ $*}" "${output}" "${status}" | steady)"
   local system
   system="$(/usr/bin/uname -s)"
@@ -38,7 +38,7 @@ transcript() {
 steady() {
   sed -E \
     -e 's#/[^ ,]+#<path>#g' \
-    -e 's/(gnu|bsd|uutils|busybox|mawk)( [0-9][0-9.]*)?$/<flavor>/' \
+    -e 's/, (gnu|bsd|uutils|busybox|mawk|unknown)( [0-9][0-9.]*)?$/, <flavor>/' \
     -e 's/^kube-revamped [0-9]+\.[0-9]+\.[0-9]+$/kube-revamped <version>/'
 }
 

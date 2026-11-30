@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/kube_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/kube_helpers.bash"
@@ -66,7 +65,7 @@ logged() {
   printf 'bind-key    -T prefix M-k     display-menu -T mine\nbind-key -r -T prefix \\; last-pane\n' >"${FAKE}/keys"
 
   # Act
-  planned 'kube_revamped_plan; printf "[%s]\n" "${KUBE_REVAMPED_SKIPPED}"; '
+  planned "kube_revamped_plan; printf \"[%s]\\n\" \"\${KUBE_REVAMPED_SKIPPED}\"; "
 
   # Assert
   [[ "${output}" == "[M-k]" ]]
@@ -103,7 +102,7 @@ logged() {
   option popup_key P
 
   # Act
-  planned 'kube_revamped_plan; printf "[%s]\n" "${KUBE_REVAMPED_SKIPPED}"; '
+  planned "kube_revamped_plan; printf \"[%s]\\n\" \"\${KUBE_REVAMPED_SKIPPED}\"; "
 
   # Assert
   [[ "${lines[0]}" == "[M-k]" ]]

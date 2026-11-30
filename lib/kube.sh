@@ -3,11 +3,11 @@
 [ -n "${KUBE_REVAMPED_KUBE_LOADED:-}" ] && return 0
 KUBE_REVAMPED_KUBE_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
-# shellcheck source=SCRIPTDIR/cache.sh
+# shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB}/cache.sh"
 
 kube_revamped_format() {
@@ -15,24 +15,18 @@ kube_revamped_format() {
 }
 
 kube_revamped_resolve() {
-  env | KUBE_REVAMPED_ROWS="${KUBE_REVAMPED_SETTINGS}" KUBE_REVAMPED_VALUES="$1" awk -v live="${KUBE_REVAMPED_LIVE}" '
+  kube_revamped_resolve_rows="${KUBE_REVAMPED_SETTINGS}" kube_revamped_resolve_values="$1" awk -v live="${KUBE_REVAMPED_LIVE}" "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["KUBE_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["KUBE_REVAMPED_VALUES"], given, "\t")
+      count = split(ENVIRON["kube_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["kube_revamped_resolve_values"], given, "\t")
       for (i = 1; i <= count; i++) {
         at = index(rows[i], "\t")
         if (at == 0) { at = length(rows[i]) + 1 }
         name[i] = substr(rows[i], 1, at - 1)
-        value[i] = (given[i] != "") ? given[i] : substr(rows[i], at + 1)
-        want["KUBE_REVAMPED_" toupper(name[i])] = i
+        value[i] = (given[i] != "") ? given[i] : revamped_encode(substr(rows[i], at + 1))
+        key = "KUBE_REVAMPED_" toupper(name[i])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
-    }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) { value[want[key]] = substr($0, at + 1) }
-    }
-    END {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
@@ -41,17 +35,16 @@ kube_revamped_resolve() {
 }
 
 kube_revamped_setting_rows() {
-  kube_revamped_setting_rows_format=$(kube_revamped_format)
-  kube_revamped_setting_rows_live=$(tmux display-message -p "${kube_revamped_setting_rows_format}" 2>/dev/null) || kube_revamped_setting_rows_live=""
+  kube_revamped_setting_rows_format=$(kube_revamped_format) || return
+  kube_revamped_setting_rows_live=$(revamped_tmux_fields "${kube_revamped_setting_rows_format}") || return
   kube_revamped_resolve "${kube_revamped_setting_rows_live}"
 }
 
 kube_revamped_load() {
-  kube_revamped_load_values=$(kube_revamped_setting_rows)
+  kube_revamped_load_values=$(kube_revamped_setting_rows) || return
   while IFS='	' read -r kube_revamped_load_name kube_revamped_load_value; do
-    IFS= read -r "KUBE_REVAMPED_S_${kube_revamped_load_name}" <<EOF
-${kube_revamped_load_value}
-EOF
+    revamped_tmux_decode "${kube_revamped_load_value}" || return
+    eval "KUBE_REVAMPED_S_${kube_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${kube_revamped_load_values}
 EOF
@@ -81,7 +74,8 @@ kube_revamped_emit() {
     *\;) kube_revamped_emit_arg="${kube_revamped_emit_arg%;}\\;" ;;
     *) ;;
     esac
-    KUBE_REVAMPED_PLAN="${KUBE_REVAMPED_PLAN}${kube_revamped_emit_arg:-${KUBE_REVAMPED_EMPTY}}
+    revamped_tmux_word "${kube_revamped_emit_arg}"
+    KUBE_REVAMPED_PLAN="${KUBE_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${KUBE_REVAMPED_EMPTY}}
 "
   done
   KUBE_REVAMPED_PLAN="${KUBE_REVAMPED_PLAN}
@@ -107,7 +101,8 @@ kube_revamped_send() {
     [ -z "${kube_revamped_send_sep}" ] || set -- "$@" "${kube_revamped_send_sep}"
     kube_revamped_send_sep=""
     [ "${kube_revamped_send_line}" != "${KUBE_REVAMPED_EMPTY}" ] || kube_revamped_send_line=""
-    set -- "$@" "${kube_revamped_send_line}"
+    revamped_tmux_unword "${kube_revamped_send_line}" || return
+    set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
 ${KUBE_REVAMPED_PLAN}
 PLAN
@@ -121,7 +116,8 @@ kube_revamped_send_each() {
   while IFS= read -r kube_revamped_send_each_line; do
     if [ -n "${kube_revamped_send_each_line}" ]; then
       [ "${kube_revamped_send_each_line}" != "${KUBE_REVAMPED_EMPTY}" ] || kube_revamped_send_each_line=""
-      set -- "$@" "${kube_revamped_send_each_line}"
+      revamped_tmux_unword "${kube_revamped_send_each_line}" || return
+      set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
     fi
     [ "$#" -gt 0 ] || continue
@@ -139,22 +135,22 @@ kube_revamped_deliver() {
 }
 
 kube_revamped_lines() {
-  printf '%s' "${KUBE_REVAMPED_PLAN}" | awk -v empty="${KUBE_REVAMPED_EMPTY}" '$0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
+  printf '%s' "${KUBE_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${KUBE_REVAMPED_EMPTY}" 'index($0, lines) == 1 { $0 = substr($0, length(lines) + 1) } $0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
 }
 
 kube_revamped_json() {
-  printf '%s' "${KUBE_REVAMPED_PLAN}" | awk -v empty="${KUBE_REVAMPED_EMPTY}" '
-    function quote(s,    out, i, c) {
+  printf '%s' "${KUBE_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${KUBE_REVAMPED_EMPTY}" '
+    function quote(s, kept,    out, i, c) {
       out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (c == "\\") { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
+        if (c == "\\" && !kept) { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
       }
       return "\"" out "\""
     }
     /^$/ { if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" } args = ""; next }
     $0 == empty { $0 = "" }
-    { args = args (args == "" ? "" : ",") quote($0) }
+    { args = args (args == "" ? "" : ",") (index($0, lines) == 1 ? quote(substr($0, length(lines) + 1), 1) : quote($0, 0)) }
     END {
       if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" }
       print "{\"bindings\":[" rows "]}"
@@ -167,7 +163,7 @@ kube_revamped_bindings() {
 }
 
 kube_revamped_setting_name() {
-  kube_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  kube_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${KUBE_REVAMPED_NAMES} " in
   *" ${kube_revamped_setting_name_raw} "*) printf '%s\n' "${kube_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;
@@ -199,7 +195,7 @@ kube_revamped_job_quote() {
 }
 
 kube_revamped_carried() {
-  kube_revamped_carried_set=$(env | sed -n 's/^KUBE_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p')
+  kube_revamped_carried_set=$(env | sed -n 's/^KUBE_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${kube_revamped_carried_set}" ] || return 0
   printf '%s\n' "${kube_revamped_carried_set}" | KUBE_REVAMPED_WANTED="${KUBE_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["KUBE_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -222,13 +218,13 @@ kube_revamped_carried() {
 
 kube_revamped_tools() {
   kube_revamped_tools_path="${REVAMPED_LIB%/lib}/bin/kube-revamped"
-  KUBE_REVAMPED_TOOL=$(kube_revamped_literal "${kube_revamped_tools_path}")
-  KUBE_REVAMPED_JOB=$(kube_revamped_job_quote "${kube_revamped_tools_path}")
-  kube_revamped_tools_rows=$(kube_revamped_carried)
+  KUBE_REVAMPED_TOOL=$(kube_revamped_literal "${kube_revamped_tools_path}") || return
+  KUBE_REVAMPED_JOB=$(kube_revamped_job_quote "${kube_revamped_tools_path}") || return
+  kube_revamped_tools_rows=$(kube_revamped_carried) || return
   while IFS='	' read -r kube_revamped_tools_flag kube_revamped_tools_value; do
     [ -n "${kube_revamped_tools_flag}" ] || continue
-    KUBE_REVAMPED_TOOL="${KUBE_REVAMPED_TOOL} --${kube_revamped_tools_flag} $(kube_revamped_literal "${kube_revamped_tools_value}")"
-    KUBE_REVAMPED_JOB="${KUBE_REVAMPED_JOB} --${kube_revamped_tools_flag} $(kube_revamped_job_quote "${kube_revamped_tools_value}")"
+    KUBE_REVAMPED_TOOL="${KUBE_REVAMPED_TOOL} --${kube_revamped_tools_flag} $(kube_revamped_literal "${kube_revamped_tools_value}")" || return
+    KUBE_REVAMPED_JOB="${KUBE_REVAMPED_JOB} --${kube_revamped_tools_flag} $(kube_revamped_job_quote "${kube_revamped_tools_value}")" || return
   done <<EOF
 ${kube_revamped_tools_rows}
 EOF
@@ -350,11 +346,11 @@ kube_revamped_probe_all() {
     kube_revamped_emit set-option -gq @kube_revamped_reach "${kube_revamped_probe_all_reach}"
   fi
   if [ "${KUBE_REVAMPED_S_probe_nodes}" = 1 ]; then
-    kube_revamped_probe_all_nodes=$(kube_revamped_nodes)
+    kube_revamped_probe_all_nodes=$(kube_revamped_nodes) || return
     kube_revamped_emit set-option -gq @kube_revamped_nodes "${kube_revamped_probe_all_nodes}"
   fi
   if [ "${KUBE_REVAMPED_S_probe_pods}" = 1 ]; then
-    kube_revamped_probe_all_pods=$(kube_revamped_pods)
+    kube_revamped_probe_all_pods=$(kube_revamped_pods) || return
     kube_revamped_emit set-option -gq @kube_revamped_pods "${kube_revamped_probe_all_pods}"
   fi
   kube_revamped_send || :
@@ -497,7 +493,7 @@ kube_revamped_show() {
 }
 
 kube_revamped_status() {
-  kube_revamped_load
+  kube_revamped_load || return
   kube_revamped_now
   kube_revamped_limit
   if kube_revamped_stale && ! kube_revamped_locked; then
@@ -535,9 +531,9 @@ kube_revamped_items() {
 
 kube_revamped_menu() {
   kube_revamped_menu_verb="$2" kube_revamped_menu_empty="$4"
-  kube_revamped_menu_rows=$(printf '%s\n' "$3" | sed '/^$/d' | kube_revamped_items)
-  kube_revamped_tools
-  kube_revamped_menu_tool=$(kube_revamped_tmux_string "${KUBE_REVAMPED_TOOL}")
+  kube_revamped_menu_rows=$(printf '%s\n' "$3" | sed '/^$/d' | kube_revamped_items) || return
+  kube_revamped_tools || return
+  kube_revamped_menu_tool=$(kube_revamped_tmux_string "${KUBE_REVAMPED_TOOL}") || return
   set -- display-menu -T "$1"
   KUBE_REVAMPED_MENU_ITEMS=0
   while IFS="${KUBE_REVAMPED_TAB}" read -r kube_revamped_menu_label kube_revamped_menu_name; do
@@ -574,8 +570,8 @@ kube_revamped_version() {
 }
 
 kube_revamped_popup() {
-  kube_revamped_load
-  kube_revamped_version
+  kube_revamped_load || return
+  kube_revamped_version || return
   if ! kube_revamped_version_ge "${KUBE_REVAMPED_TMUX}" "${KUBE_REVAMPED_POPUP_SINCE}"; then
     kube_revamped_say "the popup needs tmux ${KUBE_REVAMPED_POPUP_SINCE} or later"
     return 0
@@ -590,10 +586,10 @@ kube_revamped_popup() {
     kube_revamped_say "${kube_revamped_popup_program} is not installed"
     return 0
   fi
-  kube_revamped_popup_context=$(kube_revamped_literal "${KUBE_REVAMPED_CONTEXT}")
+  kube_revamped_popup_context=$(kube_revamped_literal "${KUBE_REVAMPED_CONTEXT}") || return
   kube_revamped_popup_full="${KUBE_REVAMPED_S_popup_command} --context ${kube_revamped_popup_context}"
   if [ -n "${KUBE_REVAMPED_NAMESPACE}" ]; then
-    kube_revamped_popup_namespace=$(kube_revamped_literal "${KUBE_REVAMPED_NAMESPACE}")
+    kube_revamped_popup_namespace=$(kube_revamped_literal "${KUBE_REVAMPED_NAMESPACE}") || return
     kube_revamped_popup_full="${kube_revamped_popup_full} --namespace ${kube_revamped_popup_namespace}"
   fi
   tmux display-popup -E -w "${KUBE_REVAMPED_S_popup_width}" -h "${KUBE_REVAMPED_S_popup_height}" "${kube_revamped_popup_full}" || :
@@ -635,7 +631,7 @@ kube_revamped_plan_status() {
   for kube_revamped_plan_status_option in status-left status-right; do
     kube_revamped_plan_status_now=$(tmux show-option -gqv "${kube_revamped_plan_status_option}" 2>/dev/null) || kube_revamped_plan_status_now=""
     case "${kube_revamped_plan_status_now}" in
-    *"#{kube}"* | *"#{kube_context}"* | *"#{kube_namespace}"*) kube_revamped_plan_status_new=$(kube_revamped_replaced "${kube_revamped_plan_status_now}") ;;
+    *"#{kube}"* | *"#{kube_context}"* | *"#{kube_namespace}"*) kube_revamped_plan_status_new=$(kube_revamped_replaced "${kube_revamped_plan_status_now}") || return ;;
     *) continue ;;
     esac
     kube_revamped_emit set-option -gq "${kube_revamped_plan_status_option}" "${kube_revamped_plan_status_new}"
@@ -643,18 +639,18 @@ kube_revamped_plan_status() {
 }
 
 kube_revamped_plan() {
-  kube_revamped_load
-  kube_revamped_version
+  kube_revamped_load || return
+  kube_revamped_version || return
   KUBE_REVAMPED_NOTES=0
   ! kube_revamped_version_ge "${KUBE_REVAMPED_TMUX}" "${KUBE_REVAMPED_NOTES_SINCE}" || KUBE_REVAMPED_NOTES=1
-  kube_revamped_tools
-  KUBE_REVAMPED_KEYS=$(kube_revamped_held)
+  kube_revamped_tools || return
+  KUBE_REVAMPED_KEYS=$(kube_revamped_held) || return
   KUBE_REVAMPED_PLAN="" KUBE_REVAMPED_SKIPPED="" KUBE_REVAMPED_BOUND=""
   kube_revamped_plan_keys
   kube_revamped_plan_status
 }
 
 kube_revamped_apply() {
-  kube_revamped_plan
+  kube_revamped_plan || return
   kube_revamped_deliver
 }

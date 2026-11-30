@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/kube_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/kube_helpers.bash"
@@ -9,16 +8,16 @@ summary() {
 }
 
 segment() {
-  lib_run kube "$1"'; kube_revamped_segment; printf "[%s]\n" "${KUBE_REVAMPED_SEGMENT}"'
+  lib_run kube "$1""; kube_revamped_segment; printf \"[%s]\\n\" \"\${KUBE_REVAMPED_SEGMENT}\""
 }
 
 health() {
-  lib_run kube "$1"'; kube_revamped_health; printf "[%s]\n" "${KUBE_REVAMPED_HEALTH}"'
+  lib_run kube "$1""; kube_revamped_health; printf \"[%s]\\n\" \"\${KUBE_REVAMPED_HEALTH}\""
 }
 
 @test "kube - every hash in a name is doubled, and a name without one is left alone" {
   # Arrange
-  local script='for given in "a#b##c" plain "" "#"; do kube_revamped_doubled "${given}"; printf "[%s]" "${KUBE_REVAMPED_DOUBLED}"; done'
+  local script="for given in \"a#b##c\" plain \"\" \"#\"; do kube_revamped_doubled \"\${given}\"; printf \"[%s]\" \"\${KUBE_REVAMPED_DOUBLED}\"; done"
 
   # Act
   lib_run kube "${script}"
@@ -90,7 +89,7 @@ health() {
 
 @test "kube - with no file to read the reader answers an empty context" {
   # Arrange
-  local script='KUBECONFIG="'"${BATS_TEST_TMPDIR}"'/absent"; kube_revamped_read summary | tr "\n" "|"; printf "\n[%s]\n" "$(kube_revamped_read list)"'
+  local script='KUBECONFIG="'"${BATS_TEST_TMPDIR}""/absent\"; kube_revamped_read summary | tr \"\\n\" \"|\"; printf \"\\n[%s]\\n\" \"\$(kube_revamped_read list)\""
 
   # Act
   lib_run kube "${script}"
@@ -115,7 +114,7 @@ health() {
 @test "kube - inspect keeps the reading in the globals the refresh writes" {
   # Arrange
   two_contexts
-  local script='kube_revamped_inspect; printf "%s|%s|%s|%s|%s\n" "${KUBE_REVAMPED_CONTEXT}" "${KUBE_REVAMPED_FOUND}" "${KUBE_REVAMPED_NAMESPACE}" "${KUBE_REVAMPED_CLUSTER}" "${KUBE_REVAMPED_USER}"'
+  local script="kube_revamped_inspect; printf \"%s|%s|%s|%s|%s\\n\" \"\${KUBE_REVAMPED_CONTEXT}\" \"\${KUBE_REVAMPED_FOUND}\" \"\${KUBE_REVAMPED_NAMESPACE}\" \"\${KUBE_REVAMPED_CLUSTER}\" \"\${KUBE_REVAMPED_USER}\""
 
   # Act
   lib_run kube "${script}"
@@ -170,7 +169,7 @@ health() {
 
 @test "kube - a context holding the production text takes the production colour, and no other does" {
   # Arrange
-  local script='KUBE_REVAMPED_S_prod_pattern=prod KUBE_REVAMPED_NAMESPACE=pay; for KUBE_REVAMPED_CONTEXT in eu-prod-1 staging; do kube_revamped_segment; printf "[%s]\n" "${KUBE_REVAMPED_SEGMENT}"; done'
+  local script="KUBE_REVAMPED_S_prod_pattern=prod KUBE_REVAMPED_NAMESPACE=pay; for KUBE_REVAMPED_CONTEXT in eu-prod-1 staging; do kube_revamped_segment; printf \"[%s]\\n\" \"\${KUBE_REVAMPED_SEGMENT}\"; done"
 
   # Act
   lib_run kube "${script}"
@@ -182,7 +181,7 @@ health() {
 
 @test "kube - hide_default hides only the context named default, and no context gives no segment" {
   # Arrange
-  local script='KUBE_REVAMPED_S_hide_default=1 KUBE_REVAMPED_NAMESPACE=""; for KUBE_REVAMPED_CONTEXT in default other ""; do kube_revamped_segment; printf "[%s]\n" "${KUBE_REVAMPED_SEGMENT}"; done'
+  local script="KUBE_REVAMPED_S_hide_default=1 KUBE_REVAMPED_NAMESPACE=\"\"; for KUBE_REVAMPED_CONTEXT in default other \"\"; do kube_revamped_segment; printf \"[%s]\\n\" \"\${KUBE_REVAMPED_SEGMENT}\"; done"
 
   # Act
   lib_run kube "${script}"
@@ -206,7 +205,7 @@ health() {
 
 @test "kube - the reach probe shows o when the cluster answers, x when it does not and nothing before it ran" {
   # Arrange
-  local script='KUBE_REVAMPED_S_probe_reach=1; for KUBE_REVAMPED_S_reach in up down ""; do kube_revamped_health; printf "[%s]\n" "${KUBE_REVAMPED_HEALTH}"; done'
+  local script="KUBE_REVAMPED_S_probe_reach=1; for KUBE_REVAMPED_S_reach in up down \"\"; do kube_revamped_health; printf \"[%s]\\n\" \"\${KUBE_REVAMPED_HEALTH}\"; done"
 
   # Act
   lib_run kube "${script}"
@@ -219,7 +218,7 @@ health() {
 
 @test "kube - the node count is green when every node is ready and in the warning colour otherwise" {
   # Arrange
-  local script='KUBE_REVAMPED_S_probe_nodes=1; for KUBE_REVAMPED_S_nodes in 3/3 2/3 ""; do kube_revamped_health; printf "[%s]\n" "${KUBE_REVAMPED_HEALTH}"; done'
+  local script="KUBE_REVAMPED_S_probe_nodes=1; for KUBE_REVAMPED_S_nodes in 3/3 2/3 \"\"; do kube_revamped_health; printf \"[%s]\\n\" \"\${KUBE_REVAMPED_HEALTH}\"; done"
 
   # Act
   lib_run kube "${script}"
@@ -232,7 +231,7 @@ health() {
 
 @test "kube - failing pods are counted in the warning colour, and none shows nothing" {
   # Arrange
-  local script='KUBE_REVAMPED_S_probe_pods=1; for KUBE_REVAMPED_S_pods in 4 0 ""; do kube_revamped_health; printf "[%s]\n" "${KUBE_REVAMPED_HEALTH}"; done'
+  local script="KUBE_REVAMPED_S_probe_pods=1; for KUBE_REVAMPED_S_pods in 4 0 \"\"; do kube_revamped_health; printf \"[%s]\\n\" \"\${KUBE_REVAMPED_HEALTH}\"; done"
 
   # Act
   lib_run kube "${script}"
@@ -280,7 +279,7 @@ health() {
 
 @test "kube - a tmux version is read out of its banner and compared part by part" {
   # Arrange
-  local script='for banner in "tmux 3.6a" "tmux next-3.7" "nonsense"; do printf "[%s]" "$(kube_revamped_parse_version "${banner}")"; done; for pair in "3.6 3.2" "3.2 3.2" "3.1 3.2" "4.0 3.2" "2.9 3.2" " 3.2" "x 3.2"; do if kube_revamped_version_ge ${pair}; then printf y; else printf n; fi; done'
+  local script="for banner in \"tmux 3.6a\" \"tmux next-3.7\" \"nonsense\"; do printf \"[%s]\" \"\$(kube_revamped_parse_version \"\${banner}\")\"; done; for pair in \"3.6 3.2\" \"3.2 3.2\" \"3.1 3.2\" \"4.0 3.2\" \"2.9 3.2\" \" 3.2\" \"x 3.2\"; do if kube_revamped_version_ge \${pair}; then printf y; else printf n; fi; done"
 
   # Act
   lib_run kube "${script}"

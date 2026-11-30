@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/kube_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/kube_helpers.bash"
@@ -115,7 +114,7 @@ status_of() {
 
 @test "refresh - a limited command hands back its output and its status" {
   # Arrange
-  local script='code=0; kube_revamped_limited sh -c "printf out; exit 3" || code=$?; printf "[%s]" "${code}"'
+  local script="code=0; kube_revamped_limited sh -c \"printf out; exit 3\" || code=\$?; printf \"[%s]\" \"\${code}\""
 
   # Act
   lib_run kube "${script}"
@@ -127,7 +126,7 @@ status_of() {
 @test "refresh - a command that outlives the limit is stopped" {
   # Arrange
   quiet sleep ':'
-  local script='code=0; kube_revamped_limited /bin/sleep 30 || code=$?; printf "[%s]" "${code}"'
+  local script="code=0; kube_revamped_limited /bin/sleep 30 || code=\$?; printf \"[%s]\" \"\${code}\""
 
   # Act
   lib_run kube "${script}"
@@ -211,7 +210,7 @@ status_of() {
   two_contexts
 
   # Act
-  lib_run kube 'kube_revamped_refresh; printf "[%s]" "${KUBE_REVAMPED_STORED}"'
+  lib_run kube "kube_revamped_refresh; printf \"[%s]\" \"\${KUBE_REVAMPED_STORED}\""
 
   # Assert
   [[ "${output}" == "[1]" ]]
@@ -268,7 +267,7 @@ status_of() {
   : >"${FAKE}/refused"
 
   # Act
-  lib_run kube 'KUBE_REVAMPED_S_probe_reach=1; kube_revamped_refresh; printf "[%s]" "${KUBE_REVAMPED_STORED}"'
+  lib_run kube "KUBE_REVAMPED_S_probe_reach=1; kube_revamped_refresh; printf \"[%s]\" \"\${KUBE_REVAMPED_STORED}\""
 
   # Assert
   [[ "${output}" == "[0]" ]]

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -53,7 +52,7 @@ said() {
 }
 
 asked() {
-  grep -qxF -- "$1" "${BATS_TEST_TMPDIR}/kubectl.calls" 2>/dev/null
+  grep -qxF -- "$1" "${BATS_TEST_TMPDIR:?}/kubectl.calls" 2>/dev/null
 }
 
 stand_ins() {

@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 kube_revamped_self="$0"
 case "${kube_revamped_self}" in
 */*) ;;
-*) kube_revamped_self="$(command -v -- "${kube_revamped_self}")" ;;
+*) kube_revamped_self="$(command -v -- "${kube_revamped_self}")" || exit ;;
 esac
 kube_revamped_lib="$(cd "${kube_revamped_self%/*}/../lib" && pwd)" || exit 1
 
@@ -18,30 +18,30 @@ done
 
 REVAMPED_LIB="${kube_revamped_lib}"
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/kube.sh
-. "${REVAMPED_LIB}/kube.sh"
+. "${REVAMPED_LIB}/kube.sh" || exit
 
 kube_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=kube-revamped REVAMPED_UI_VERSION="${KUBE_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="the Kubernetes context and namespace in the status bar"
   if [ -n "${KUBE_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${KUBE_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=KUBE_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 kube_revamped_usage() {
-  kube_revamped_interface
+  kube_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
 kube_revamped_bad() {
-  kube_revamped_interface
+  kube_revamped_interface || return
   revamped_cli_die "$1"
 }
 
@@ -165,7 +165,7 @@ kube_revamped_show_version() {
 
 kube_revamped_doctor_optional() {
   if revamped_has_command "$1"; then
-    kube_revamped_doctor_optional_path=$(command -v "$1")
+    kube_revamped_doctor_optional_path=$(command -v "$1") || return
     revamped_doctor_line "$1" ok "${kube_revamped_doctor_optional_path}"
     return 0
   fi
@@ -204,38 +204,37 @@ kube_revamped_doctor_keys() {
 }
 
 kube_revamped_doctor_settings() {
-  kube_revamped_doctor_settings_rows=$(kube_revamped_setting_rows)
-  # shellcheck disable=SC2154
+  kube_revamped_doctor_settings_rows=$(kube_revamped_setting_rows) || return
   revamped_doctor_settings "${KUBE_REVAMPED_KINDS}" "${kube_revamped_doctor_settings_rows}"
 }
 
 kube_revamped_doctor() {
-  kube_revamped_plan
+  kube_revamped_plan || return
   revamped_doctor_tmux
   kube_revamped_doctor_files
   kube_revamped_doctor_context
-  kube_revamped_doctor_optional kubectl "the namespace menu, switching and the probes need it"
-  kube_revamped_doctor_optional "${KUBE_REVAMPED_S_popup_command%% *}" "the popup needs it"
-  kube_revamped_doctor_settings
+  kube_revamped_doctor_optional kubectl "the namespace menu, switching and the probes need it" || return
+  kube_revamped_doctor_optional "${KUBE_REVAMPED_S_popup_command%% *}" "the popup needs it" || return
+  kube_revamped_doctor_settings || return
   kube_revamped_doctor_keys
-  revamped_doctor_gum
-  revamped_doctor_core_tools awk sed tr date
-  revamped_doctor_finish
+  revamped_doctor_gum || return
+  revamped_doctor_core_tools awk sed tr date || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 kube_revamped_list() {
-  kube_revamped_plan
+  kube_revamped_plan || return
   if [ -n "${kube_revamped_json}" ]; then
-    kube_revamped_json
+    kube_revamped_json || return
     return 0
   fi
   kube_revamped_lines
 }
 
 kube_revamped_apply_command() {
-  kube_revamped_apply
-  kube_revamped_apply_command_sent=$(kube_revamped_bindings)
+  kube_revamped_apply || return
+  kube_revamped_apply_command_sent=$(kube_revamped_bindings) || return
   case "${kube_revamped_apply_command_sent}" in
   1) printf 'Applied. 1 key is bound.\n' ;;
   *) printf 'Applied. %s keys are bound.\n' "${kube_revamped_apply_command_sent}" ;;
@@ -243,9 +242,9 @@ kube_revamped_apply_command() {
 }
 
 kube_revamped_refresh_command() {
-  kube_revamped_load
-  kube_revamped_refresh
-  [ "${KUBE_REVAMPED_STORED}" = 1 ] || kube_revamped_bad "no tmux server is running, so the reading has nowhere to go"
+  kube_revamped_load || return
+  kube_revamped_refresh || return
+  [ "${KUBE_REVAMPED_STORED}" = 1 ] || kube_revamped_bad "no tmux server is running, so the reading has nowhere to go" || return
   case "${KUBE_REVAMPED_FOUND}:${KUBE_REVAMPED_CONTEXT}" in
   *:) printf 'Refreshed. No current context is set.\n' ;;
   1:*) printf 'Refreshed. The context is %s in the namespace %s.\n' "${KUBE_REVAMPED_CONTEXT}" "${KUBE_REVAMPED_NAMESPACE}" ;;
@@ -262,13 +261,13 @@ kube_revamped_status_command() {
 }
 
 kube_revamped_use() {
-  [ -n "${2:-}" ] || kube_revamped_usage "no $1 given"
+  [ -n "${2:-}" ] || kube_revamped_usage "no $1 given" || return
   "kube_revamped_use_$1" "$2"
 }
 
 kube_revamped_start_menu() {
-  revamped_cli_require_terminal
-  kube_revamped_start_menu_choice=$(revamped_cli_menu "Show the current context" "List the bindings" "Apply them now" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  kube_revamped_start_menu_choice=$(revamped_cli_menu "Show the current context" "List the bindings" "Apply them now" "Check this machine" "Help") || exit
   case "${kube_revamped_start_menu_choice}" in
   "Show the current context") kube_revamped_refresh_command ;;
   "List the bindings") kube_revamped_list ;;
@@ -291,18 +290,18 @@ kube_revamped_dispatch() {
 
 kube_revamped_known() {
   [ "$1" != --theme ] || return 0
-  kube_revamped_known_name=$(kube_revamped_setting_name "$1")
+  kube_revamped_known_name=$(kube_revamped_setting_name "$1") || return
   [ -n "${kube_revamped_known_name}" ] || kube_revamped_usage "unknown option '$1'"
 }
 
 kube_revamped_set() {
-  kube_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]')
+  kube_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
   export "KUBE_REVAMPED_${kube_revamped_set_upper}=$2"
 }
 
 kube_revamped_option() {
-  kube_revamped_option_name=$(kube_revamped_setting_name "$1")
-  [ -n "${kube_revamped_option_name}" ] || kube_revamped_usage "unknown option '$1'"
+  kube_revamped_option_name=$(kube_revamped_setting_name "$1") || return
+  [ -n "${kube_revamped_option_name}" ] || kube_revamped_usage "unknown option '$1'" || return
   kube_revamped_set "${kube_revamped_option_name}" "$2"
 }
 
@@ -315,14 +314,14 @@ kube_revamped_check_switch() {
 
 kube_revamped_check() {
   if [ -n "${KUBE_REVAMPED_INTERVAL+1}" ] && ! revamped_cache_is_number "${KUBE_REVAMPED_INTERVAL}"; then
-    kube_revamped_bad "--interval must be a whole number of seconds, got: ${KUBE_REVAMPED_INTERVAL}"
+    kube_revamped_bad "--interval must be a whole number of seconds, got: ${KUBE_REVAMPED_INTERVAL}" || return
   fi
-  kube_revamped_check_switch hide-default "${KUBE_REVAMPED_HIDE_DEFAULT-0}"
-  kube_revamped_check_switch show-cluster "${KUBE_REVAMPED_SHOW_CLUSTER-0}"
-  kube_revamped_check_switch show-namespace "${KUBE_REVAMPED_SHOW_NAMESPACE-0}"
-  kube_revamped_check_switch show-user "${KUBE_REVAMPED_SHOW_USER-0}"
-  kube_revamped_check_switch probe-reach "${KUBE_REVAMPED_PROBE_REACH-0}"
-  kube_revamped_check_switch probe-nodes "${KUBE_REVAMPED_PROBE_NODES-0}"
+  kube_revamped_check_switch hide-default "${KUBE_REVAMPED_HIDE_DEFAULT-0}" || return
+  kube_revamped_check_switch show-cluster "${KUBE_REVAMPED_SHOW_CLUSTER-0}" || return
+  kube_revamped_check_switch show-namespace "${KUBE_REVAMPED_SHOW_NAMESPACE-0}" || return
+  kube_revamped_check_switch show-user "${KUBE_REVAMPED_SHOW_USER-0}" || return
+  kube_revamped_check_switch probe-reach "${KUBE_REVAMPED_PROBE_REACH-0}" || return
+  kube_revamped_check_switch probe-nodes "${KUBE_REVAMPED_PROBE_NODES-0}" || return
   kube_revamped_check_switch probe-pods "${KUBE_REVAMPED_PROBE_PODS-0}"
 }
 
@@ -338,30 +337,30 @@ kube_revamped_main() {
     0:--json) kube_revamped_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${kube_revamped_arg}" ;;
     0:--theme=*) kube_revamped_theme="${kube_revamped_arg#--theme=}" ;;
-    0:--*=*) kube_revamped_option "${kube_revamped_arg%%=*}" "${kube_revamped_arg#*=}" ;;
+    0:--*=*) kube_revamped_option "${kube_revamped_arg%%=*}" "${kube_revamped_arg#*=}" || return ;;
     0:--*)
-      kube_revamped_known "${kube_revamped_arg}"
-      [ "${kube_revamped_left}" -gt 0 ] || kube_revamped_usage "option '${kube_revamped_arg}' needs a value"
+      kube_revamped_known "${kube_revamped_arg}" || return
+      [ "${kube_revamped_left}" -gt 0 ] || kube_revamped_usage "option '${kube_revamped_arg}' needs a value" || return
       if [ "${kube_revamped_arg}" = --theme ]; then
         kube_revamped_theme="$1"
       else
-        kube_revamped_option "${kube_revamped_arg}" "$1"
+        kube_revamped_option "${kube_revamped_arg}" "$1" || return
       fi
       shift
       kube_revamped_left=$((kube_revamped_left - 1))
       ;;
-    0:-?*) kube_revamped_usage "unknown option '${kube_revamped_arg}'" ;;
+    0:-?*) kube_revamped_usage "unknown option '${kube_revamped_arg}'" || return ;;
     *) set -- "$@" "${kube_revamped_arg}" ;;
     esac
   done
-  kube_revamped_check
+  kube_revamped_check || return
   kube_revamped_run "${kube_revamped_theme}" "$@"
 }
 
 kube_revamped_run() {
   kube_revamped_run_theme="$1"
   shift
-  [ -z "${kube_revamped_json}" ] || [ "${1:-}" = list ] || kube_revamped_usage "option '--json' works only with list"
+  [ -z "${kube_revamped_json}" ] || [ "${1:-}" = list ] || kube_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) kube_revamped_apply ;;
   status) kube_revamped_status_command "${2:-}" ;;
@@ -372,8 +371,8 @@ kube_revamped_run() {
   menu-namespace) kube_revamped_menu_namespace ;;
   popup) kube_revamped_popup ;;
   *)
-    kube_revamped_interface
-    revamped_cli_start "${kube_revamped_run_theme}"
+    kube_revamped_interface || return
+    revamped_cli_start "${kube_revamped_run_theme}" || return
     kube_revamped_dispatch "$@"
     ;;
   esac

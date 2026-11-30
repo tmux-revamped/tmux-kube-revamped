@@ -1,5 +1,4 @@
 #!/bin/sh
-# shellcheck disable=SC2034
 
 [ -n "${KUBE_REVAMPED_STATE_LOADED:-}" ] && return 0
 KUBE_REVAMPED_STATE_LOADED=1
@@ -26,7 +25,6 @@ popup_width	80%
 popup_height	80%'
 KUBE_REVAMPED_NAMES='menu_context_key menu_namespace_key popup_key interval color prod_pattern prod_color warn_color warn_icon icon hide_default show_cluster show_namespace show_user probe_reach probe_nodes probe_pods popup_command popup_width popup_height'
 KUBE_REVAMPED_CARRIED='interval color prod_pattern prod_color warn_color warn_icon icon hide_default show_cluster show_namespace show_user probe_reach probe_nodes probe_pods popup_command popup_width popup_height'
-KUBE_REVAMPED_SWITCHES='hide_default show_cluster show_namespace show_user probe_reach probe_nodes probe_pods'
 KUBE_REVAMPED_LIVE='value value_ts value_lock value_lock_ts dangling cluster user reach nodes pods'
 KUBE_REVAMPED_S_menu_context_key='M-k'
 KUBE_REVAMPED_S_menu_namespace_key=''
@@ -90,7 +88,6 @@ KUBE_REVAMPED_COLOUR=''
 KUBE_REVAMPED_LIMIT=10
 KUBE_REVAMPED_TAB='	'
 REVAMPED_CACHE_PREFIX=kube_revamped
-REVAMPED_LOG_NS=kube-revamped
 KUBE_REVAMPED_KINDS='interval	number
 hide_default	1 0
 show_cluster	1 0

@@ -1,5 +1,10 @@
 # shellcheck shell=bash
-# shellcheck disable=SC2207
+
+_kube_revamped_reply() {
+  local words
+  words=$(compgen "$@") || :
+  IFS=$'\n' read -r -d '' -a COMPREPLY <<<"${words}" || :
+}
 
 _kube_revamped() {
   local cur prev
@@ -8,11 +13,11 @@ _kube_revamped() {
 
   case "${prev}" in
   --theme)
-    COMPREPLY=($(compgen -W "kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono" -- "${cur}"))
+    _kube_revamped_reply -W "kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono" -- "${cur}" || :
     return
     ;;
   --hide-default | --show-cluster | --show-namespace | --show-user | --probe-reach | --probe-nodes | --probe-pods)
-    COMPREPLY=($(compgen -W "0 1" -- "${cur}"))
+    _kube_revamped_reply -W "0 1" -- "${cur}" || :
     return
     ;;
   --menu-context-key | --menu-namespace-key | --popup-key | --interval | --color | --prod-pattern | --prod-color | --warn-color | --warn-icon | --icon | --popup-command | --popup-width | --popup-height)
@@ -21,7 +26,7 @@ _kube_revamped() {
   *) ;;
   esac
 
-  COMPREPLY=($(compgen -W "apply list status refresh use-context use-namespace menu-context menu-namespace popup doctor version help --json --theme --menu-context-key --menu-namespace-key --popup-key --interval --color --prod-pattern --prod-color --warn-color --warn-icon --icon --hide-default --show-cluster --show-namespace --show-user --probe-reach --probe-nodes --probe-pods --popup-command --popup-width --popup-height" -- "${cur}"))
+  _kube_revamped_reply -W "apply list status refresh use-context use-namespace menu-context menu-namespace popup doctor version help --json --theme --menu-context-key --menu-namespace-key --popup-key --interval --color --prod-pattern --prod-color --warn-color --warn-icon --icon --hide-default --show-cluster --show-namespace --show-user --probe-reach --probe-nodes --probe-pods --popup-command --popup-width --popup-height" -- "${cur}" || :
 }
 
 complete -F _kube_revamped kube-revamped

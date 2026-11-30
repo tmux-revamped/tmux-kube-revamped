@@ -26,9 +26,9 @@ function flush() {
   context_indent = -1
 }
 
-function starts_a_key(line, first) {
-  first = substr(line, 1, 1)
-  return line != "" && first !~ /[[:space:]-]/ && first != hash
+function starts_a_key(text, first) {
+  first = substr(text, 1, 1)
+  return text != "" && first !~ /[[:space:]-]/ && first != hash
 }
 
 BEGIN {
