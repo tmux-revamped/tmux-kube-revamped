@@ -195,7 +195,8 @@ kube_revamped_job_quote() {
 }
 
 kube_revamped_carried() {
-  kube_revamped_carried_set=$(env | sed -n 's/^KUBE_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
+  kube_revamped_carried_env=$(env) || kube_revamped_carried_env=""
+  kube_revamped_carried_set=$(printf '%s\n' "${kube_revamped_carried_env}" | sed -n 's/^KUBE_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${kube_revamped_carried_set}" ] || return 0
   printf '%s\n' "${kube_revamped_carried_set}" | KUBE_REVAMPED_WANTED="${KUBE_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["KUBE_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -231,7 +232,8 @@ EOF
 }
 
 kube_revamped_held() {
-  tmux list-keys -T prefix 2>/dev/null | awk '
+  kube_revamped_held_keys=$(tmux list-keys -T prefix 2>/dev/null) || kube_revamped_held_keys=""
+  printf '%s' "${kube_revamped_held_keys}" | awk '
     {
       at = 2
       if ($at == "-r") { at++ }
@@ -531,7 +533,8 @@ kube_revamped_items() {
 
 kube_revamped_menu() {
   kube_revamped_menu_verb="$2" kube_revamped_menu_empty="$4"
-  kube_revamped_menu_rows=$(printf '%s\n' "$3" | sed '/^$/d' | kube_revamped_items) || return
+  kube_revamped_menu_clean=$(printf '%s\n' "$3" | sed '/^$/d') || return
+  kube_revamped_menu_rows=$(printf '%s' "${kube_revamped_menu_clean}" | kube_revamped_items) || return
   kube_revamped_tools || return
   kube_revamped_menu_tool=$(kube_revamped_tmux_string "${KUBE_REVAMPED_TOOL}") || return
   set -- display-menu -T "$1"
@@ -556,7 +559,8 @@ kube_revamped_menu_context() {
 }
 
 kube_revamped_namespaces() {
-  kubectl get namespaces -o name --request-timeout=2 2>/dev/null | sed 's|^namespace/||'
+  kube_revamped_namespaces_raw=$(kubectl get namespaces -o name --request-timeout=2 2>/dev/null) || kube_revamped_namespaces_raw=""
+  printf '%s' "${kube_revamped_namespaces_raw}" | sed 's|^namespace/||'
 }
 
 kube_revamped_menu_namespace() {
