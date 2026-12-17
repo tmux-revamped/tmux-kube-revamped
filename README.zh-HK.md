@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-kube-revamped</h1>
 
-# tmux-kube-revamped
+<div align="center">
 
 <strong>在 tmux 狀態列顯示目前的 Kubernetes 上下文及命名空間，毋須 kubectl，直接解析 kubeconfig。</strong>
 
@@ -40,7 +40,7 @@ $ kube-revamped status kube
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或以上 | 家族的最低版本，彈出視窗亦需要它 |
 | kubeconfig | 任何 | `$KUBECONFIG` 中的每個檔案，或 `~/.kube/config`：上下文、命名空間、叢集及使用者 |
 | `kubectl` | 可選 | 命名空間選單、切換及探測 |
@@ -80,7 +80,7 @@ run-shell ~/.tmux/plugins/tmux-kube-revamped/kube-revamped.tmux
 在狀態行放入 `#{kube}`，便會顯示目前的上下文及命名空間，例如 `prod-ctx:web`。插件以 awk 解析 kubeconfig，因此在沒有安裝 kubectl 的主機上，狀態段同樣可以運作。
 
 | 佔位符 | 輸出 |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{kube}` | 帶樣式的狀態段：上下文、可選的 `@cluster`、`:namespace`、可選的用戶，以及已啟用的健康徽章 |
 | `#{kube_context}` | 只有目前的上下文名稱 |
 | `#{kube_namespace}` | 只有目前的命名空間，上下文沒有設定命名空間時為 `default` |
@@ -90,7 +90,7 @@ run-shell ~/.tmux/plugins/tmux-kube-revamped/kube-revamped.tmux
 三個健康徽章都要自行啟用，因為每個徽章都會呼叫叢集：
 
 | 徽章 | 探測 | 顯示內容 |
-|:------|:------|:------|
+| :------ | :------ | :------ |
 | 可達性 | `kubectl cluster-info` | 有回應時顯示綠色 `o`，沒有回應時顯示紅色 `x` |
 | 節點 | `kubectl get nodes` | 就緒數與總數，例如 `3/3`；全部就緒時為綠色，否則為警告色 |
 | Pod | 目前命名空間中的 `kubectl get pods` | 警告色的 `!N`，N 為既非 `Running` 亦非 `Completed` 的 Pod 數目；為零時隱藏 |
@@ -111,7 +111,7 @@ set -g @kube_revamped_popup_key 'K'
 命名空間選單在按鍵時向叢集查詢命名空間，因此會在 kubectl 回應或 2 秒請求逾時之後才開啟。選擇其中一個會執行 `kubectl config set-context --current --namespace`。彈出視窗針對快取中的上下文執行 `k9s --context <context> --namespace <namespace>`。沒有內容可顯示的按鍵會以一則 tmux 訊息說明原因：kubeconfig 中沒有上下文、kubectl 沒有列出命名空間、尚未有目前的上下文，或彈出視窗的指令未安裝。
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `kube-revamped apply` | 立即綁定按鍵並替換佔位符；插件載入時入口點會執行它 |
 | `kube-revamped list` | 列印 `apply` 會傳送的每條命令，不作任何修改；`--json` 輸出一個物件 |
 | `kube-revamped status NAME` | 列印一個佔位符：`kube`、`context` 或 `namespace`；狀態列會執行它 |
@@ -129,14 +129,14 @@ set -g @kube_revamped_popup_key 'K'
 ## 設定
 
 | 選項 | 預設值 | 意思 |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@kube_revamped_interval` | `10` | 快取的上下文維持有效的秒數 |
 | `@kube_revamped_icon` | 空 | 顯示在上下文之前的文字，例如 Nerd Font 圖示 |
 | `@kube_revamped_color` | `#[fg=blue]` | 狀態段樣式 |
 | `@kube_revamped_show_namespace` | `1` | 設為 `0` 時顯示上下文而不帶 `:namespace` |
 | `@kube_revamped_hide_default` | `0` | 設為 `1` 時，在上下文名為 `default` 時隱藏 `#{kube}` |
 | `@kube_revamped_show_cluster` | `0` | 設為 `1` 時在上下文後加上 `@cluster` |
-| `@kube_revamped_show_user` | `0` | 設為 `1` 時在狀態段後加上 ` (user)` |
+| `@kube_revamped_show_user` | `0` | 設為 `1` 時在狀態段後加上 `(user)` |
 | `@kube_revamped_prod_pattern` | 空 | 將上下文標示為正式環境的子字串 |
 | `@kube_revamped_prod_color` | `#[fg=red]` | 上下文包含正式環境模式時的狀態段樣式 |
 | `@kube_revamped_warn_color` | `#[fg=yellow]` | 缺失的上下文及異常徽章的樣式 |
@@ -158,7 +158,7 @@ set -g @kube_revamped_popup_key 'K'
 以下選項由插件自行管理，請勿設定。
 
 | 選項 | 儲存內容 |
-|:-------|:------|
+| :------- | :------ |
 | `@kube_revamped_value` | 快取的 `context\|namespace` 組合 |
 | `@kube_revamped_dangling` | 目前上下文在 kubeconfig 中缺失時為 `1` |
 | `@kube_revamped_cluster` | 目前上下文的叢集 |
@@ -173,7 +173,7 @@ set -g @kube_revamped_popup_key 'K'
 ## 按鍵綁定
 
 | 按鍵 | 動作 | 預設 |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix + M-k` | 上下文選單 | 已綁定 |
 | `@kube_revamped_menu_namespace_key` | 命名空間選單 | 未綁定 |
 | `@kube_revamped_popup_key` | k9s 彈出視窗 | 未綁定 |
@@ -261,19 +261,19 @@ graph LR
 插件是 POSIX `sh`。CI 在下列每一行上執行全部測試。
 
 | Shell | 狀態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x、系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零警告 |
 | `make test` | 在系統 `sh` 下執行 bats 測試 |
@@ -300,7 +300,7 @@ graph LR
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |

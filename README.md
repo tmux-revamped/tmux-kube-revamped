@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-kube-revamped</h1>
 
-# tmux-kube-revamped
+<div align="center">
 
 <strong>Current Kubernetes context and namespace in the tmux status bar, parsed from kubeconfig without kubectl.</strong>
 
@@ -40,7 +40,7 @@ $ kube-revamped status kube
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor, and the popup |
 | kubeconfig | any | every file in `$KUBECONFIG`, or `~/.kube/config`: the context, namespace, cluster and user |
 | `kubectl` | optional | the namespace menu, switching and the probes |
@@ -80,7 +80,7 @@ Set `status-left` or `status-right` before the plugin loads, because the entrypo
 Put `#{kube}` in your status line and it shows the current context and namespace, such as `prod-ctx:web`. The plugin parses the kubeconfig with awk, so the segment works on a host with no kubectl installed.
 
 | Placeholder | Output |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{kube}` | the styled segment: context, optional `@cluster`, `:namespace`, optional user, and any health badges |
 | `#{kube_context}` | the current context name only |
 | `#{kube_namespace}` | the current namespace only, `default` when the context sets none |
@@ -90,7 +90,7 @@ The segment is empty when no current context is set. A current context that name
 Three health badges are opt-in, because each one calls the cluster:
 
 | Badge | Probe | Shows |
-|:------|:------|:------|
+| :------ | :------ | :------ |
 | reachability | `kubectl cluster-info` | a green `o` when it answers, a red `x` when it does not |
 | nodes | `kubectl get nodes` | ready over total, such as `3/3`, green when all are ready and in the warning color otherwise |
 | pods | `kubectl get pods` in the current namespace | `!N` in the warning color, where N counts pods neither `Running` nor `Completed`; hidden at zero |
@@ -111,7 +111,7 @@ set -g @kube_revamped_popup_key 'K'
 The namespace menu asks the cluster for its namespaces when you press the key, so it opens once kubectl answers or its 2-second request timeout passes. Picking one runs `kubectl config set-context --current --namespace`. The popup runs `k9s --context <context> --namespace <namespace>` for the cached context. A key with nothing to show says why in a tmux message: no context in the kubeconfig, no namespace from kubectl, no current context yet, or a popup command that is not installed.
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `kube-revamped apply` | Binds the keys and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `kube-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
 | `kube-revamped status NAME` | Prints one placeholder, `kube`, `context` or `namespace`; the status line runs it |
@@ -129,14 +129,14 @@ The namespace menu asks the cluster for its namespaces when you press the key, s
 ## Configuration
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@kube_revamped_interval` | `10` | seconds a cached context stays fresh |
 | `@kube_revamped_icon` | empty | text shown before the context, such as a Nerd Font glyph |
 | `@kube_revamped_color` | `#[fg=blue]` | segment style |
 | `@kube_revamped_show_namespace` | `1` | `0` shows the context without `:namespace` |
 | `@kube_revamped_hide_default` | `0` | `1` hides `#{kube}` when the context is named `default` |
 | `@kube_revamped_show_cluster` | `0` | `1` appends `@cluster` to the context |
-| `@kube_revamped_show_user` | `0` | `1` appends ` (user)` to the segment |
+| `@kube_revamped_show_user` | `0` | `1` appends `(user)` to the segment |
 | `@kube_revamped_prod_pattern` | empty | substring that marks a context as production |
 | `@kube_revamped_prod_color` | `#[fg=red]` | segment style when the context contains the production pattern |
 | `@kube_revamped_warn_color` | `#[fg=yellow]` | style for a missing context and for unhealthy badges |
@@ -158,7 +158,7 @@ Every option is also a command option with dashes, such as `--interval 30`, and 
 The plugin manages these options itself. Do not set them.
 
 | Option | Holds |
-|:-------|:------|
+| :------- | :------ |
 | `@kube_revamped_value` | the cached `context\|namespace` pair |
 | `@kube_revamped_dangling` | `1` when the current context is missing from the kubeconfig |
 | `@kube_revamped_cluster` | the cluster of the current context |
@@ -173,7 +173,7 @@ The plugin manages these options itself. Do not set them.
 ## Key bindings
 
 | Key | Action | Default |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix + M-k` | context menu | bound |
 | `@kube_revamped_menu_namespace_key` | namespace menu | unbound |
 | `@kube_revamped_popup_key` | k9s popup | unbound |
@@ -261,19 +261,19 @@ The recordings run the real plugin, tmux and kubectl on a kubeconfig made for th
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -300,7 +300,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

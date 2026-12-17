@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-kube-revamped</h1>
 
-# tmux-kube-revamped
+<div align="center">
 
 <strong>現在の Kubernetes コンテキストと名前空間を、kubectl を使わずに kubeconfig から解析して tmux のステータスバーに表示します。</strong>
 
@@ -40,7 +40,7 @@ $ kube-revamped status kube
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ファミリー共通の最低バージョン。ポップアップにも必要です |
 | kubeconfig | 任意 | `$KUBECONFIG` の各ファイル、または `~/.kube/config`。コンテキスト、名前空間、クラスター、ユーザーを読み取ります |
 | `kubectl` | 任意 | 名前空間メニュー、切り替え、プローブ |
@@ -80,7 +80,7 @@ run-shell ~/.tmux/plugins/tmux-kube-revamped/kube-revamped.tmux
 ステータスラインに `#{kube}` を置くと、`prod-ctx:web` のように現在のコンテキストと名前空間が表示されます。プラグインは awk で kubeconfig を解析するため、kubectl がインストールされていないホストでもセグメントは動作します。
 
 | プレースホルダー | 出力 |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{kube}` | 装飾付きのセグメント。コンテキスト、任意の `@cluster`、`:namespace`、任意のユーザー、有効なヘルスバッジを含みます |
 | `#{kube_context}` | 現在のコンテキスト名のみ |
 | `#{kube_namespace}` | 現在の名前空間のみ。コンテキストが名前空間を指定していない場合は `default` |
@@ -90,7 +90,7 @@ run-shell ~/.tmux/plugins/tmux-kube-revamped/kube-revamped.tmux
 ヘルスバッジは 3 種類あり、それぞれクラスターを呼び出すため、すべてオプトインです。
 
 | バッジ | プローブ | 表示内容 |
-|:------|:------|:------|
+| :------ | :------ | :------ |
 | 到達性 | `kubectl cluster-info` | 応答があれば緑の `o`、なければ赤の `x` |
 | ノード | `kubectl get nodes` | `3/3` のように準備完了数と総数。すべて準備完了なら緑、そうでなければ警告色 |
 | Pod | 現在の名前空間での `kubectl get pods` | 警告色の `!N`。N は `Running` でも `Completed` でもない Pod の数で、0 のときは非表示 |
@@ -111,7 +111,7 @@ set -g @kube_revamped_popup_key 'K'
 名前空間メニューはキーを押した時点でクラスターに名前空間を問い合わせるため、kubectl が応答するか、2 秒のリクエストタイムアウトが過ぎた後に開きます。1 つを選ぶと `kubectl config set-context --current --namespace` が実行されます。ポップアップは、キャッシュされたコンテキストに対して `k9s --context <context> --namespace <namespace>` を実行します。表示するものがないキーは、その理由を tmux のメッセージで伝えます。kubeconfig にコンテキストがない、kubectl が名前空間を返さない、現在のコンテキストがまだない、ポップアップのコマンドがインストールされていない、のいずれかです。
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `kube-revamped apply` | キーを割り当て、プレースホルダーを今すぐ置き換えます。プラグインの読み込み時にエントリーポイントが実行します |
 | `kube-revamped list` | `apply` が送るコマンドをすべて表示し、何も変更しません。`--json` で 1 つのオブジェクトを出力します |
 | `kube-revamped status NAME` | プレースホルダーを 1 つ出力します。`kube`、`context`、`namespace` のいずれかで、ステータスラインが実行します |
@@ -129,14 +129,14 @@ set -g @kube_revamped_popup_key 'K'
 ## 設定
 
 | オプション | 既定値 | 意味 |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@kube_revamped_interval` | `10` | キャッシュしたコンテキストが有効な秒数 |
 | `@kube_revamped_icon` | 空 | コンテキストの前に表示するテキスト。Nerd Font のグリフなど |
 | `@kube_revamped_color` | `#[fg=blue]` | セグメントのスタイル |
 | `@kube_revamped_show_namespace` | `1` | `0` にすると `:namespace` を付けずにコンテキストを表示します |
 | `@kube_revamped_hide_default` | `0` | `1` にするとコンテキスト名が `default` のときに `#{kube}` を非表示にします |
 | `@kube_revamped_show_cluster` | `0` | `1` にするとコンテキストの後ろに `@cluster` を付けます |
-| `@kube_revamped_show_user` | `0` | `1` にするとセグメントの後ろに ` (user)` を付けます |
+| `@kube_revamped_show_user` | `0` | `1` にするとセグメントの後ろに `(user)` を付けます |
 | `@kube_revamped_prod_pattern` | 空 | コンテキストを本番環境とみなす部分文字列 |
 | `@kube_revamped_prod_color` | `#[fg=red]` | コンテキストに本番パターンが含まれるときのセグメントのスタイル |
 | `@kube_revamped_warn_color` | `#[fg=yellow]` | 存在しないコンテキストと異常のあるバッジのスタイル |
@@ -158,7 +158,7 @@ set -g @kube_revamped_popup_key 'K'
 以下のオプションはプラグインが自ら管理します。設定しないでください。
 
 | オプション | 保持する内容 |
-|:-------|:------|
+| :------- | :------ |
 | `@kube_revamped_value` | キャッシュされた `context\|namespace` の組 |
 | `@kube_revamped_dangling` | 現在のコンテキストが kubeconfig に存在しないときに `1` |
 | `@kube_revamped_cluster` | 現在のコンテキストのクラスター |
@@ -173,7 +173,7 @@ set -g @kube_revamped_popup_key 'K'
 ## キーバインド
 
 | キー | 動作 | 既定 |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix + M-k` | コンテキストメニュー | バインド済み |
 | `@kube_revamped_menu_namespace_key` | 名前空間メニュー | 未バインド |
 | `@kube_revamped_popup_key` | k9s ポップアップ | 未バインド |
@@ -261,19 +261,19 @@ graph LR
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -300,7 +300,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

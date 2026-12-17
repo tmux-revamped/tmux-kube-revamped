@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-kube-revamped. What it is and
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`kube-revamped.tmux`](kube-revamped.tmux) | The entry point TPM runs: it runs `bin/kube-revamped apply` |
 | [`bin/kube-revamped`](bin/kube-revamped) | The command: `apply`, `list`, `status`, `refresh`, `use-context`, `use-namespace`, `menu-context`, `menu-namespace`, `popup`, `doctor`, `version`, `help` and the menu. `apply`, `status`, `refresh` and the key actions run without loading the interface modules |
 | [`lib/kube.sh`](lib/kube.sh) | Reading the settings and the stored reading, the refresh, the kubectl probes, the segment, the two menus, the popup and the bindings |
