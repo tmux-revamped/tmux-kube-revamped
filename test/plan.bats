@@ -116,6 +116,7 @@ logged() {
   local tool
   tool=$(tool_path)
   option menu_context_key off
+  var @revamped_breakpoints off
   var status-right 'A #{kube} B #{kube_context} C #{kube_namespace} #{kube}'
   var status-left '#S plain'
 
@@ -124,6 +125,37 @@ logged() {
 
   # Assert
   [[ "${output}" == "set-option -gq status-right A #(${tool} status kube) B #(${tool} status context) C #(${tool} status namespace) #(${tool} status kube)" ]]
+}
+
+@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+  # Arrange
+  local tool
+  tool=$(tool_path)
+  option menu_context_key off
+  var status-right '#{kube} #{kube_context} #{kube_namespace}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${output}" == "set-option -gq status-right #(${tool} status kube) #(${tool} status context) #{?#{e|>=:#{client_width},200},#(${tool} status namespace),#{?#{e|>=:#{client_width},120},#(${tool} status namespace),}}" ]]
+}
+
+@test "plan - the medium and compact settings and the shared breakpoints replace the defaults" {
+  # Arrange
+  local tool
+  tool=$(tool_path)
+  option menu_context_key off
+  option medium kube
+  option compact off
+  var @revamped_breakpoints '80 100'
+  var status-right '#{kube}#{kube_context}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${output}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#(${tool} status kube),#{?#{e|>=:#{client_width},80},#(${tool} status kube),}}#{?#{e|>=:#{client_width},100},#(${tool} status context),#{?#{e|>=:#{client_width},80},,}}" ]]
 }
 
 @test "plan - a setting given in the environment rides on every key and every job" {

@@ -137,6 +137,9 @@ set -g @kube_revamped_popup_key 'K'
 | `@kube_revamped_hide_default` | `0` | `1` にするとコンテキスト名が `default` のときに `#{kube}` を非表示にします |
 | `@kube_revamped_show_cluster` | `0` | `1` にするとコンテキストの後ろに `@cluster` を付けます |
 | `@kube_revamped_show_user` | `0` | `1` にするとセグメントの後ろに `(user)` を付けます |
+| `@kube_revamped_medium` | `kube context namespace` | 2つのブレークポイントの間の幅のクライアントが表示するプレースホルダー。`all`または`off` |
+| `@kube_revamped_compact` | `kube context` | 小さい方のブレークポイントより狭いクライアントが表示するプレースホルダー。`all`または`off` |
+| `@revamped_breakpoints` | `120 200` | フル、ミディアム、コンパクトの形を選ぶ2つの幅(列数)。ファミリー共通。`off`はフルの形を保つ |
 | `@kube_revamped_prod_pattern` | 空 | コンテキストを本番環境とみなす部分文字列 |
 | `@kube_revamped_prod_color` | `#[fg=red]` | コンテキストに本番パターンが含まれるときのセグメントのスタイル |
 | `@kube_revamped_warn_color` | `#[fg=yellow]` | 存在しないコンテキストと異常のあるバッジのスタイル |
@@ -152,6 +155,15 @@ set -g @kube_revamped_popup_key 'K'
 | `@kube_revamped_probe_pods` | `0` | `1` にすると Pod バッジを有効にします |
 
 どのオプションも、ダッシュ区切りのコマンドオプション（例 `--interval 30`）と環境変数（例 `KUBE_REVAMPED_INTERVAL`）で指定できます。優先順位はコマンドライン、環境変数、tmux オプションの順です。空の tmux オプションは既定値を意味します。`doctor` は、プラグインが認識できない値を持つ設定の名前を表示します。`apply` に渡したものは、すべての割り当て、メニュー項目、ステータスの呼び出しに引き継がれます。
+
+### ステータスの幅
+
+狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@kube_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@kube_revamped_compact`が挙げるものだけを表示します。名前は`kube`、`context`、`namespace`です。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @kube_revamped_compact 'kube'
+```
 
 ### 内部状態
 

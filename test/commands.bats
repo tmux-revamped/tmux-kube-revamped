@@ -159,6 +159,7 @@ logged() {
   # Arrange
   local path
   path=$(bin_path)
+  var @revamped_breakpoints off
   var status-right '#{kube_namespace}'
 
   # Act

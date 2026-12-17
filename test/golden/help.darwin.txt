@@ -35,6 +35,8 @@ status line:
   --show-cluster 0|1         1 adds @cluster
   --show-namespace 0|1       0 drops :namespace
   --show-user 0|1            1 adds (user)
+  --medium NAMES             placeholders a medium-width client shows
+  --compact NAMES            placeholders a narrow client shows
 
 probes:
   --probe-reach 0|1          1 asks kubectl whether the cluster answers
@@ -84,6 +86,15 @@ tmux options:
   @kube_revamped_show_cluster         1 adds @cluster (default 0)
   @kube_revamped_show_namespace       0 drops :namespace (default 1)
   @kube_revamped_show_user            1 adds (user) (default 0)
+  @kube_revamped_medium               placeholders a client between the two
+                                      breakpoints shows (default kube
+                                      context namespace)
+  @kube_revamped_compact              placeholders a client below the lower
+                                      breakpoint shows (default kube
+                                      context)
+  @revamped_breakpoints               the two widths in columns that pick
+                                      the full, medium and compact forms,
+                                      shared by the family (default 120 200)
   @kube_revamped_probe_reach          1 probes the cluster (default 0)
   @kube_revamped_probe_nodes          1 counts ready nodes (default 0)
   @kube_revamped_probe_pods           1 counts failing pods (default 0)
@@ -99,7 +110,10 @@ notes:
   kubeconfig files themselves, so the status line needs no kubectl. The
   namespace menu, switching and the probes call kubectl, each probe under a
   2 second request timeout. A key with nothing to show says why in a tmux
-  message.
+  message. A client narrower than the higher breakpoint shows only the
+  placeholders --medium names, and one narrower than the lower breakpoint
+  only those --compact names; all keeps every one, off none, and
+  @revamped_breakpoints off shows every placeholder at any width.
 
 examples:
   kube-revamped status kube

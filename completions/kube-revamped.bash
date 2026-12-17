@@ -20,13 +20,13 @@ _kube_revamped() {
     _kube_revamped_reply -W "0 1" -- "${cur}" || :
     return
     ;;
-  --menu-context-key | --menu-namespace-key | --popup-key | --interval | --color | --prod-pattern | --prod-color | --warn-color | --warn-icon | --icon | --popup-command | --popup-width | --popup-height)
+  --menu-context-key | --menu-namespace-key | --popup-key | --medium | --compact | --interval | --color | --prod-pattern | --prod-color | --warn-color | --warn-icon | --icon | --popup-command | --popup-width | --popup-height)
     return
     ;;
   *) ;;
   esac
 
-  _kube_revamped_reply -W "apply list status refresh use-context use-namespace menu-context menu-namespace popup doctor version help --json --theme --menu-context-key --menu-namespace-key --popup-key --interval --color --prod-pattern --prod-color --warn-color --warn-icon --icon --hide-default --show-cluster --show-namespace --show-user --probe-reach --probe-nodes --probe-pods --popup-command --popup-width --popup-height" -- "${cur}" || :
+  _kube_revamped_reply -W "apply list status refresh use-context use-namespace menu-context menu-namespace popup doctor version help --json --theme --menu-context-key --menu-namespace-key --popup-key --interval --color --prod-pattern --prod-color --warn-color --warn-icon --icon --hide-default --show-cluster --show-namespace --show-user --medium --compact --probe-reach --probe-nodes --probe-pods --popup-command --popup-width --popup-height" -- "${cur}" || :
 }
 
 complete -F _kube_revamped kube-revamped

@@ -34,6 +34,8 @@ _kube_revamped() {
     '--show-cluster[add the cluster]:value:(0 1)' \
     '--show-namespace[show the namespace]:value:(0 1)' \
     '--show-user[add the user]:value:(0 1)' \
+    '--medium[placeholders a medium-width client shows]:value:' \
+    '--compact[placeholders a narrow client shows]:value:' \
     '--probe-reach[ask whether the cluster answers]:value:(0 1)' \
     '--probe-nodes[count ready nodes]:value:(0 1)' \
     '--probe-pods[count failing pods]:value:(0 1)' \

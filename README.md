@@ -137,6 +137,9 @@ The namespace menu asks the cluster for its namespaces when you press the key, s
 | `@kube_revamped_hide_default` | `0` | `1` hides `#{kube}` when the context is named `default` |
 | `@kube_revamped_show_cluster` | `0` | `1` appends `@cluster` to the context |
 | `@kube_revamped_show_user` | `0` | `1` appends `(user)` to the segment |
+| `@kube_revamped_medium` | `kube context namespace` | Placeholders a client between the two breakpoints shows, `all` or `off` |
+| `@kube_revamped_compact` | `kube context` | Placeholders a client below the lower breakpoint shows, `all` or `off` |
+| `@revamped_breakpoints` | `120 200` | The two widths in columns, shared by the family, that pick the full, medium and compact forms; `off` keeps the full form |
 | `@kube_revamped_prod_pattern` | empty | substring that marks a context as production |
 | `@kube_revamped_prod_color` | `#[fg=red]` | segment style when the context contains the production pattern |
 | `@kube_revamped_warn_color` | `#[fg=yellow]` | style for a missing context and for unhealthy badges |
@@ -152,6 +155,15 @@ The namespace menu asks the cluster for its namespaces when you press the key, s
 | `@kube_revamped_probe_pods` | `0` | `1` turns on the pods badge |
 
 Every option is also a command option with dashes, such as `--interval 30`, and an environment variable, such as `KUBE_REVAMPED_INTERVAL`; the command line wins over the environment, and the environment over the tmux option. An empty tmux option means its default. `doctor` names any setting that holds a value the plugin does not know. One given to `apply` rides on every binding, every menu item and every status call.
+
+### Status width
+
+A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@kube_revamped_medium` names; below the lower one, only those `@kube_revamped_compact` names. The names are `kube`, `context` and `namespace`. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @kube_revamped_compact 'kube'
+```
 
 ### Internal state
 

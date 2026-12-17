@@ -27,6 +27,7 @@ everything() {
 @test "entrypoint - loading binds the context menu on M-k and turns each placeholder into its job" {
   # Arrange
   local keys
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{kube} | #{kube_context} | #{kube_namespace} end'
 
   # Act
@@ -39,6 +40,28 @@ everything() {
   run tmux show-option -gqv status-right
   [[ "${output}" == "#('${ROOT}/bin/kube-revamped' status kube) | #('${ROOT}/bin/kube-revamped' status context) | #('${ROOT}/bin/kube-revamped' status namespace) end" ]]
   wait_for host_shows "prod-east:payments | prod-east | payments end"
+}
+
+host_walk() {
+  while [[ "$#" -ge 2 ]]; do
+    command tmux -S "${HOST}" resize-window -t host -x "$1"
+    wait_for host_shows "$2" && printf '%s|' "$1"
+    shift 2
+  done
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms as its width crosses the breakpoints" {
+  # Arrange
+  tmux set-option -g @kube_revamped_medium 'kube context'
+  tmux set-option -g @kube_revamped_compact 'kube'
+  tmux set-option -g status-right '[#{kube}][#{kube_context}][#{kube_namespace}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[prod-east:payments][prod-east][payments]' 150 '[prod-east:payments][prod-east][]' 90 '[prod-east:payments][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
 }
 
 @test "entrypoint - loading twice changes nothing" {

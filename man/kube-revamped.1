@@ -175,6 +175,15 @@ Text shown before the segment. The default is none.
 .B @kube_revamped_show_user
 1 adds the user in parentheses. The default is 0.
 .TP
+.B @kube_revamped_medium
+The placeholders, named without the kube_ prefix, kube, context and namespace, separated by spaces, that a client between the two breakpoints shows; all keeps every one and off none. The default is kube context namespace.
+.TP
+.B @kube_revamped_compact
+The placeholders a client narrower than the lower breakpoint shows, in the same form. The default is kube context.
+.TP
+.B @revamped_breakpoints
+The two rising widths in columns, shared by the family, at which a client switches from the compact to the medium and from the medium to the full form. off shows every placeholder at any width, and any other value keeps the default, 120 200.
+.TP
 .B @kube_revamped_probe_reach
 1 runs kubectl cluster\-info on each reading and shows o when the cluster answers and x when it does not. The default is 0.
 .TP

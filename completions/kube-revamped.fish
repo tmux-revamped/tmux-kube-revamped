@@ -27,6 +27,8 @@ complete -c kube-revamped -l hide-default -x -a '0 1' -d 'hide the context named
 complete -c kube-revamped -l show-cluster -x -a '0 1' -d 'add the cluster'
 complete -c kube-revamped -l show-namespace -x -a '0 1' -d 'show the namespace'
 complete -c kube-revamped -l show-user -x -a '0 1' -d 'add the user'
+complete -c kube-revamped -l medium -x -d 'placeholders a medium-width client shows'
+complete -c kube-revamped -l compact -x -d 'placeholders a narrow client shows'
 complete -c kube-revamped -l probe-reach -x -a '0 1' -d 'ask whether the cluster answers'
 complete -c kube-revamped -l probe-nodes -x -a '0 1' -d 'count ready nodes'
 complete -c kube-revamped -l probe-pods -x -a '0 1' -d 'count failing pods'

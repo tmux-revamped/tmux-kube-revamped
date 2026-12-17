@@ -137,6 +137,9 @@ set -g @kube_revamped_popup_key 'K'
 | `@kube_revamped_hide_default` | `0` | 设为 `1` 时，在上下文名为 `default` 时隐藏 `#{kube}` |
 | `@kube_revamped_show_cluster` | `0` | 设为 `1` 时在上下文后附加 `@cluster` |
 | `@kube_revamped_show_user` | `0` | 设为 `1` 时在状态段后附加 `(user)` |
+| `@kube_revamped_medium` | `kube context namespace` | 宽度在两个断点之间的客户端显示的占位符，或 `all`、`off` |
+| `@kube_revamped_compact` | `kube context` | 比较小的断点更窄的客户端显示的占位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 选择完整、中等和紧凑形式的两个宽度（列数），整个家族共用；`off` 保持完整形式 |
 | `@kube_revamped_prod_pattern` | 空 | 将上下文标记为生产环境的子字符串 |
 | `@kube_revamped_prod_color` | `#[fg=red]` | 上下文包含生产模式时的状态段样式 |
 | `@kube_revamped_warn_color` | `#[fg=yellow]` | 缺失的上下文和异常徽章的样式 |
@@ -152,6 +155,15 @@ set -g @kube_revamped_popup_key 'K'
 | `@kube_revamped_probe_pods` | `0` | 设为 `1` 时开启 Pod 徽章 |
 
 每个选项也可以用带连字符的命令选项（例如 `--interval 30`）和环境变量（例如 `KUBE_REVAMPED_INTERVAL`）设置；命令行优先于环境变量，环境变量优先于 tmux 选项。空的 tmux 选项表示使用默认值。`doctor` 会指出值无法识别的设置。传给 `apply` 的选项会随每个绑定、每个菜单项和每次状态调用一起生效。
+
+### 状态栏宽度
+
+较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@kube_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@kube_revamped_compact` 列出的占位符。名称是 `kube`、`context` 和 `namespace`。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @kube_revamped_compact 'kube'
+```
 
 ### 内部状态
 
