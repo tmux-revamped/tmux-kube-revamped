@@ -23,6 +23,24 @@ logged() {
   [[ "${output}" == "#[fg=blue]prod:pay#[default]" ]]
 }
 
+@test "commands - status takes medium or compact after the name, and any other second word prints the full form" {
+  # Arrange
+  cached "prod-east-long-name|payments-team-long"
+  tool status kube medium
+  [[ "${output}" == "#[fg=blue]prod-east-long-name:payments-team-long#[default]" ]]
+  tool status kube compact
+  [[ "${output}" == "#[fg=blue]prod-east-lo#[default]" ]]
+  tool status namespace compact
+  [[ "${output}" == "payments-tea" ]]
+
+  # Act
+  tool status kube bogus
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  [[ "${output}" == "#[fg=blue]prod-east-long-name:payments-team-long#[default]" ]]
+}
+
 @test "commands - status without a name is a usage error, and an unknown name a bad value" {
   # Arrange
   tool status

@@ -413,6 +413,39 @@ kube_revamped_colour() {
   esac
 }
 
+kube_revamped_head() {
+  KUBE_REVAMPED_HEAD=""
+  kube_revamped_head_rest="$1"
+  kube_revamped_head_left="${KUBE_REVAMPED_COMPACT_LENGTH}"
+  while [ "${kube_revamped_head_left}" -gt 0 ] && [ -n "${kube_revamped_head_rest}" ]; do
+    kube_revamped_head_next="${kube_revamped_head_rest#?}"
+    KUBE_REVAMPED_HEAD="${KUBE_REVAMPED_HEAD}${kube_revamped_head_rest%"${kube_revamped_head_next}"}"
+    kube_revamped_head_rest="${kube_revamped_head_next}"
+    kube_revamped_head_left=$((kube_revamped_head_left - 1))
+  done
+}
+
+kube_revamped_form_doubled() {
+  KUBE_REVAMPED_HEAD="$1"
+  [ "${KUBE_REVAMPED_FORM}" != compact ] || kube_revamped_head "$1"
+  kube_revamped_doubled "${KUBE_REVAMPED_HEAD}"
+}
+
+kube_revamped_segment_parts() {
+  if [ "${KUBE_REVAMPED_FORM}" = full ] && [ "${KUBE_REVAMPED_S_show_cluster}" = 1 ] && [ -n "${KUBE_REVAMPED_S_cluster}" ]; then
+    kube_revamped_doubled "${KUBE_REVAMPED_S_cluster}"
+    kube_revamped_segment_text="${kube_revamped_segment_text}@${KUBE_REVAMPED_DOUBLED}"
+  fi
+  if [ "${KUBE_REVAMPED_FORM}" != compact ] && [ "${KUBE_REVAMPED_S_show_namespace}" = 1 ] && [ -n "${KUBE_REVAMPED_NAMESPACE}" ]; then
+    kube_revamped_form_doubled "${KUBE_REVAMPED_NAMESPACE}"
+    kube_revamped_segment_text="${kube_revamped_segment_text}:${KUBE_REVAMPED_DOUBLED}"
+  fi
+  if [ "${KUBE_REVAMPED_FORM}" = full ] && [ "${KUBE_REVAMPED_S_show_user}" = 1 ] && [ -n "${KUBE_REVAMPED_S_user}" ]; then
+    kube_revamped_doubled "${KUBE_REVAMPED_S_user}"
+    kube_revamped_segment_text="${kube_revamped_segment_text} (${KUBE_REVAMPED_DOUBLED})"
+  fi
+}
+
 kube_revamped_segment() {
   KUBE_REVAMPED_SEGMENT=""
   [ -n "${KUBE_REVAMPED_CONTEXT}" ] || return 0
@@ -420,25 +453,14 @@ kube_revamped_segment() {
     return 0
   fi
   kube_revamped_colour
-  kube_revamped_doubled "${KUBE_REVAMPED_CONTEXT}"
+  kube_revamped_form_doubled "${KUBE_REVAMPED_CONTEXT}"
   kube_revamped_segment_text="${KUBE_REVAMPED_DOUBLED}"
-  if [ "${KUBE_REVAMPED_S_show_cluster}" = 1 ] && [ -n "${KUBE_REVAMPED_S_cluster}" ]; then
-    kube_revamped_doubled "${KUBE_REVAMPED_S_cluster}"
-    kube_revamped_segment_text="${kube_revamped_segment_text}@${KUBE_REVAMPED_DOUBLED}"
-  fi
-  if [ "${KUBE_REVAMPED_S_show_namespace}" = 1 ] && [ -n "${KUBE_REVAMPED_NAMESPACE}" ]; then
-    kube_revamped_doubled "${KUBE_REVAMPED_NAMESPACE}"
-    kube_revamped_segment_text="${kube_revamped_segment_text}:${KUBE_REVAMPED_DOUBLED}"
-  fi
-  if [ "${KUBE_REVAMPED_S_show_user}" = 1 ] && [ -n "${KUBE_REVAMPED_S_user}" ]; then
-    kube_revamped_doubled "${KUBE_REVAMPED_S_user}"
-    kube_revamped_segment_text="${kube_revamped_segment_text} (${KUBE_REVAMPED_DOUBLED})"
-  fi
+  kube_revamped_segment_parts
   if [ "${KUBE_REVAMPED_S_dangling}" = 1 ]; then
     KUBE_REVAMPED_COLOUR="${KUBE_REVAMPED_S_warn_color}"
     kube_revamped_segment_text="${kube_revamped_segment_text} ${KUBE_REVAMPED_S_warn_icon}"
   fi
-  [ -z "${KUBE_REVAMPED_S_icon}" ] || kube_revamped_segment_text="${KUBE_REVAMPED_S_icon} ${kube_revamped_segment_text}"
+  [ -z "${KUBE_REVAMPED_S_icon}" ] || [ "${KUBE_REVAMPED_FORM}" != full ] || kube_revamped_segment_text="${KUBE_REVAMPED_S_icon} ${kube_revamped_segment_text}"
   KUBE_REVAMPED_SEGMENT="${KUBE_REVAMPED_COLOUR}${kube_revamped_segment_text}${KUBE_REVAMPED_RESET}"
 }
 
@@ -481,23 +503,28 @@ kube_revamped_show() {
   kube_revamped_split
   case "$1" in
   context)
-    kube_revamped_doubled "${KUBE_REVAMPED_CONTEXT}"
+    kube_revamped_form_doubled "${KUBE_REVAMPED_CONTEXT}"
     kube_revamped_print "${KUBE_REVAMPED_DOUBLED}"
     ;;
   namespace)
-    kube_revamped_doubled "${KUBE_REVAMPED_NAMESPACE}"
+    kube_revamped_form_doubled "${KUBE_REVAMPED_NAMESPACE}"
     kube_revamped_print "${KUBE_REVAMPED_DOUBLED}"
     ;;
   *)
     kube_revamped_segment
     [ -n "${KUBE_REVAMPED_SEGMENT}" ] || return 0
-    kube_revamped_health
+    KUBE_REVAMPED_HEALTH=""
+    [ "${KUBE_REVAMPED_FORM}" = compact ] || kube_revamped_health
     kube_revamped_print "${KUBE_REVAMPED_SEGMENT}${KUBE_REVAMPED_HEALTH}"
     ;;
   esac
 }
 
 kube_revamped_status() {
+  case "${2:-}" in
+  medium | compact) KUBE_REVAMPED_FORM="$2" ;;
+  *) KUBE_REVAMPED_FORM=full ;;
+  esac
   kube_revamped_load || return
   kube_revamped_now
   kube_revamped_limit
@@ -613,7 +640,7 @@ kube_revamped_plan_keys() {
 
 kube_revamped_replaced() {
   revamped_publish_breakpoints "${KUBE_REVAMPED_S_breakpoints}"
-  revamped_publish_placeholders "$1" '#{' 'kube_context=context kube_namespace=namespace kube' "#(${KUBE_REVAMPED_JOB} status " ')' "${KUBE_REVAMPED_S_medium}" "${KUBE_REVAMPED_S_compact}"
+  revamped_publish_placeholders "$1" '#{' 'kube_context=context kube_namespace=namespace kube' "#(${KUBE_REVAMPED_JOB} status " ')' "${KUBE_REVAMPED_S_medium}" "${KUBE_REVAMPED_S_compact}" "${KUBE_REVAMPED_SHORT}" ' '
 }
 
 kube_revamped_plan_status() {

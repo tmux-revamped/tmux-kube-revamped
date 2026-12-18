@@ -4,8 +4,9 @@ kube-revamped - the Kubernetes context and namespace in the status bar
 usage:
   kube-revamped apply                bind the keys and fill the placeholders
   kube-revamped list                 print what apply would send to tmux
-  kube-revamped status NAME          print one placeholder: kube, context or
-                                     namespace
+  kube-revamped status NAME [FORM]   print one placeholder: kube, context or
+                                     namespace, in its medium or compact
+                                     FORM when one is given
   kube-revamped refresh              read the kubeconfig now for the status
                                      line
   kube-revamped use-context NAME     switch kubectl to a context

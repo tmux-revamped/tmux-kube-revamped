@@ -27,6 +27,10 @@ popup_width	80%
 popup_height	80%'
 KUBE_REVAMPED_NAMES='menu_context_key menu_namespace_key popup_key interval color prod_pattern prod_color warn_color warn_icon icon hide_default show_cluster show_namespace show_user medium compact probe_reach probe_nodes probe_pods popup_command popup_width popup_height'
 KUBE_REVAMPED_CARRIED='interval color prod_pattern prod_color warn_color warn_icon icon hide_default show_cluster show_namespace show_user probe_reach probe_nodes probe_pods popup_command popup_width popup_height'
+KUBE_REVAMPED_SHORT='kube context namespace'
+KUBE_REVAMPED_FORM=full
+KUBE_REVAMPED_COMPACT_LENGTH=12
+KUBE_REVAMPED_HEAD=''
 KUBE_REVAMPED_LIVE='value value_ts value_lock value_lock_ts dangling cluster user reach nodes pods'
 KUBE_REVAMPED_S_menu_context_key='M-k'
 KUBE_REVAMPED_S_menu_namespace_key=''

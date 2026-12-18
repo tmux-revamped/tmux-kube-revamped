@@ -6,6 +6,7 @@ source "${BATS_TEST_DIRNAME:-.}/server_helpers.bash"
 bats_require_minimum_version 1.5.0
 
 loaded_with_status() {
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{kube} end'
   load_plugin
   wait_for host_shows "prod-east:payments end"

@@ -114,7 +114,7 @@ The namespace menu asks the cluster for its namespaces when you press the key, s
 | :-------- | :------------- |
 | `kube-revamped apply` | Binds the keys and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `kube-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
-| `kube-revamped status NAME` | Prints one placeholder, `kube`, `context` or `namespace`; the status line runs it |
+| `kube-revamped status NAME [FORM]` | Prints one placeholder, `kube`, `context` or `namespace`, in its `medium` or `compact` form when one is given; the status line runs it |
 | `kube-revamped refresh` | Reads the kubeconfig now and says what it found |
 | `kube-revamped use-context NAME` | Switches kubectl to a context |
 | `kube-revamped use-namespace NAME` | Sets the namespace of the current context |
@@ -158,7 +158,7 @@ Every option is also a command option with dashes, such as `--interval 30`, and 
 
 ### Status width
 
-A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@kube_revamped_medium` names; below the lower one, only those `@kube_revamped_compact` names. The names are `kube`, `context` and `namespace`. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+A narrower client first draws shorter forms and then hides placeholders, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. In the medium form the segment drops its icon text, the cluster and the user; in the compact form it is the context alone, with the warning mark and the production colour kept, and a context or namespace longer than 12 characters is cut to 12. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@kube_revamped_medium` names; below the lower one, only those `@kube_revamped_compact` names. The names are `kube`, `context` and `namespace`. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
 
 ```tmux
 set -g @revamped_breakpoints '100 180'

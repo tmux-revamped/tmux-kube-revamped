@@ -58,7 +58,21 @@ host_walk() {
   load_plugin
 
   # Act
-  run host_walk 250 '[prod-east:payments][prod-east][payments]' 150 '[prod-east:payments][prod-east][]' 90 '[prod-east:payments][][]'
+  run host_walk 250 '[prod-east:payments][prod-east][payments]' 150 '[prod-east:payments][prod-east][]' 90 '[prod-east][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
+@test "entrypoint - a client draws the full segment, then the medium form, then the compact form" {
+  # Arrange
+  tmux set-option -g @kube_revamped_icon K
+  tmux set-option -g @kube_revamped_show_cluster 1
+  tmux set-option -g status-right '[#{kube}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[K prod-east@c1:payments]' 150 '[prod-east:payments]' 90 '[prod-east]'
 
   # Assert
   [[ "${output}" == "250|150|90|" ]]
@@ -84,6 +98,7 @@ host_walk() {
   local copy="${BATS_TEST_TMPDIR}/it's #1 50% plug in"
   mkdir -p "${copy}"
   cp -R "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/kube-revamped.tmux" "${copy}/"
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{kube} end'
   load_plugin "${copy}"
   wait_for host_shows "prod-east:payments end"

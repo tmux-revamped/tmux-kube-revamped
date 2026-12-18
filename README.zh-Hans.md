@@ -114,7 +114,7 @@ set -g @kube_revamped_popup_key 'K'
 | :-------- | :------------- |
 | `kube-revamped apply` | 立即绑定按键并替换占位符；插件加载时入口点会运行它 |
 | `kube-revamped list` | 打印 `apply` 会发送的每条命令，不做任何修改；`--json` 输出一个对象 |
-| `kube-revamped status NAME` | 打印一个占位符：`kube`、`context` 或 `namespace`；状态栏会运行它 |
+| `kube-revamped status NAME [FORM]` | 打印一个占位符：`kube`、`context` 或 `namespace`，给出 `medium` 或 `compact` 时打印该形式；状态栏会运行它 |
 | `kube-revamped refresh` | 立即读取 kubeconfig，并说明读到的内容 |
 | `kube-revamped use-context NAME` | 把 kubectl 切换到某个上下文 |
 | `kube-revamped use-namespace NAME` | 设置当前上下文的命名空间 |
@@ -158,7 +158,7 @@ set -g @kube_revamped_popup_key 'K'
 
 ### 状态栏宽度
 
-较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@kube_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@kube_revamped_compact` 列出的占位符。名称是 `kube`、`context` 和 `namespace`。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
+较窄的客户端先绘制较短的形式，再隐藏占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。中等形式的片段省去图标文字、集群和用户；紧凑形式只剩上下文，保留警告标记和生产环境颜色，超过 12 个字符的上下文或命名空间截为 12 个字符。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@kube_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@kube_revamped_compact` 列出的占位符。名称是 `kube`、`context` 和 `namespace`。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'

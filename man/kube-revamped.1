@@ -37,7 +37,7 @@ Bind the keys and replace the status placeholders now.
 Print every tmux command apply would send, one per line, and change nothing.
 .TP
 .B status
-Print one placeholder from the stored reading: kube, context or namespace. The status line runs it, and it starts a reading in the background when the stored one is older than the interval.
+Print one placeholder from the stored reading: kube, context or namespace. The status line runs it, and it starts a reading in the background when the stored one is older than the interval. A second argument, medium or compact, prints the placeholder's shorter form: medium drops the segment's icon text, the cluster and the user, and compact also cuts the segment to its context alone, with the warning mark and the production colour kept, and a context or namespace to 12 characters; any other second argument prints the full form.
 .TP
 .B refresh
 Read the kubeconfig now, store the reading for the status line, run the probes that are on, and say what was found.

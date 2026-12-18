@@ -266,6 +266,89 @@ health() {
   [[ "${lines[2]}" == "#[fg=blue]a##1:pay#[default] #[fg=yellow]!2#[default]" ]]
 }
 
+@test "kube - the medium form drops the icon, the cluster and the user and keeps the namespace" {
+  # Arrange
+  local given='KUBE_REVAMPED_FORM=medium KUBE_REVAMPED_CONTEXT=prod KUBE_REVAMPED_NAMESPACE=pay KUBE_REVAMPED_S_cluster=c1 KUBE_REVAMPED_S_user=alice KUBE_REVAMPED_S_show_cluster=1 KUBE_REVAMPED_S_show_user=1 KUBE_REVAMPED_S_icon=K'
+
+  # Act
+  segment "${given}"
+
+  # Assert
+  [[ "${output}" == "[#[fg=blue]prod:pay#[default]]" ]]
+}
+
+@test "kube - the compact form is the context alone, cut to 12 characters" {
+  # Arrange
+  local given='KUBE_REVAMPED_FORM=compact KUBE_REVAMPED_CONTEXT=production-eu-west-1 KUBE_REVAMPED_NAMESPACE=pay KUBE_REVAMPED_S_cluster=c1 KUBE_REVAMPED_S_user=alice KUBE_REVAMPED_S_show_cluster=1 KUBE_REVAMPED_S_show_user=1 KUBE_REVAMPED_S_icon=K'
+
+  # Act
+  segment "${given}"
+
+  # Assert
+  [[ "${output}" == "[#[fg=blue]production-e#[default]]" ]]
+}
+
+@test "kube - the compact form keeps the production colour and the dangling mark" {
+  # Arrange
+  local script="KUBE_REVAMPED_FORM=compact KUBE_REVAMPED_S_prod_pattern=prod KUBE_REVAMPED_S_warn_icon='!!'; KUBE_REVAMPED_CONTEXT=eu-prod-1; kube_revamped_segment; printf \"[%s]\\n\" \"\${KUBE_REVAMPED_SEGMENT}\"; KUBE_REVAMPED_CONTEXT=ghost KUBE_REVAMPED_S_dangling=1; kube_revamped_segment; printf \"[%s]\\n\" \"\${KUBE_REVAMPED_SEGMENT}\""
+
+  # Act
+  lib_run kube "${script}"
+
+  # Assert
+  [[ "${lines[0]}" == "[#[fg=red]eu-prod-1#[default]]" ]]
+  [[ "${lines[1]}" == "[#[fg=yellow]ghost !!#[default]]" ]]
+}
+
+@test "kube - the compact form cuts a context and a namespace to 12 characters and leaves a short one whole" {
+  # Arrange
+  local script='KUBE_REVAMPED_S_value="a-very-long-context-name|a-very-long-namespace" KUBE_REVAMPED_FORM=compact; kube_revamped_show context; kube_revamped_show namespace; KUBE_REVAMPED_S_value="short|pay"; kube_revamped_show context; kube_revamped_show namespace'
+
+  # Act
+  lib_run kube "${script}"
+
+  # Assert
+  [[ "${lines[0]}" == "a-very-long-" ]]
+  [[ "${lines[1]}" == "a-very-long-" ]]
+  [[ "${lines[2]}" == "short" ]]
+  [[ "${lines[3]}" == "pay" ]]
+}
+
+@test "kube - the medium form of a context or a namespace is the full value" {
+  # Arrange
+  local script='KUBE_REVAMPED_S_value="a-very-long-context-name|a-very-long-namespace" KUBE_REVAMPED_FORM=medium; kube_revamped_show context; kube_revamped_show namespace'
+
+  # Act
+  lib_run kube "${script}"
+
+  # Assert
+  [[ "${lines[0]}" == "a-very-long-context-name" ]]
+  [[ "${lines[1]}" == "a-very-long-namespace" ]]
+}
+
+@test "kube - the compact form cuts before it doubles a hash, so a doubled pair is never split" {
+  # Arrange
+  local script='KUBE_REVAMPED_S_value="abcdefghijk#lmn|x" KUBE_REVAMPED_FORM=compact; kube_revamped_show context'
+
+  # Act
+  lib_run kube "${script}"
+
+  # Assert
+  [[ "${output}" == "abcdefghijk##" ]]
+}
+
+@test "kube - the compact form of the kube placeholder drops the health marks" {
+  # Arrange
+  local script='KUBE_REVAMPED_S_value="a|pay" KUBE_REVAMPED_S_probe_pods=1 KUBE_REVAMPED_S_pods=2; KUBE_REVAMPED_FORM=medium; kube_revamped_show kube; KUBE_REVAMPED_FORM=compact; kube_revamped_show kube'
+
+  # Act
+  lib_run kube "${script}"
+
+  # Assert
+  [[ "${lines[0]}" == "#[fg=blue]a:pay#[default] #[fg=yellow]!2#[default]" ]]
+  [[ "${lines[1]}" == "#[fg=blue]a#[default]" ]]
+}
+
 @test "kube - with no stored reading every placeholder prints nothing" {
   # Arrange
   local script='KUBE_REVAMPED_S_value=""; kube_revamped_show context; kube_revamped_show namespace; kube_revamped_show kube; printf "end\n"'

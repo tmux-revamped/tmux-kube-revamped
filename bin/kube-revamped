@@ -53,8 +53,9 @@ kube-revamped - the Kubernetes context and namespace in the status bar
 usage:
   kube-revamped apply                bind the keys and fill the placeholders
   kube-revamped list                 print what apply would send to tmux
-  kube-revamped status NAME          print one placeholder: kube, context or
-                                     namespace
+  kube-revamped status NAME [FORM]   print one placeholder: kube, context or
+                                     namespace, in its medium or compact
+                                     FORM when one is given
   kube-revamped refresh              read the kubeconfig now for the status
                                      line
   kube-revamped use-context NAME     switch kubectl to a context
@@ -269,7 +270,7 @@ kube_revamped_refresh_command() {
 
 kube_revamped_status_command() {
   case "${1:-}" in
-  kube | context | namespace) kube_revamped_status "$1" ;;
+  kube | context | namespace) kube_revamped_status "$1" "${2:-}" ;;
   '') kube_revamped_usage "no placeholder given" ;;
   *) kube_revamped_bad "status must be kube, context or namespace, got: $1" ;;
   esac
@@ -378,7 +379,7 @@ kube_revamped_run() {
   [ -z "${kube_revamped_json}" ] || [ "${1:-}" = list ] || kube_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) kube_revamped_apply ;;
-  status) kube_revamped_status_command "${2:-}" ;;
+  status) kube_revamped_status_command "${2:-}" "${3:-}" ;;
   refresh) kube_revamped_refresh_command ;;
   use-context) kube_revamped_use context "${2:-}" ;;
   use-namespace) kube_revamped_use namespace "${2:-}" ;;

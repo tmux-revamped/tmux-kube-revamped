@@ -127,7 +127,7 @@ logged() {
   [[ "${output}" == "set-option -gq status-right A #(${tool} status kube) B #(${tool} status context) C #(${tool} status namespace) #(${tool} status kube)" ]]
 }
 
-@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+@test "plan - a placeholder with short forms points each tier at its own form, and a tier that drops it draws nothing" {
   # Arrange
   local tool
   tool=$(tool_path)
@@ -138,7 +138,7 @@ logged() {
   planned
 
   # Assert
-  [[ "${output}" == "set-option -gq status-right #(${tool} status kube) #(${tool} status context) #{?#{e|>=:#{client_width},200},#(${tool} status namespace),#{?#{e|>=:#{client_width},120},#(${tool} status namespace),}}" ]]
+  [[ "${output}" == "set-option -gq status-right #{?#{e|>=:#{client_width},200},#(${tool} status kube),#{?#{e|>=:#{client_width},120},#(${tool} status kube medium),#(${tool} status kube compact)}} #{?#{e|>=:#{client_width},200},#(${tool} status context),#{?#{e|>=:#{client_width},120},#(${tool} status context medium),#(${tool} status context compact)}} #{?#{e|>=:#{client_width},200},#(${tool} status namespace),#{?#{e|>=:#{client_width},120},#(${tool} status namespace medium),}}" ]]
 }
 
 @test "plan - the medium and compact settings and the shared breakpoints replace the defaults" {
@@ -155,13 +155,14 @@ logged() {
   planned
 
   # Assert
-  [[ "${output}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#(${tool} status kube),#{?#{e|>=:#{client_width},80},#(${tool} status kube),}}#{?#{e|>=:#{client_width},100},#(${tool} status context),#{?#{e|>=:#{client_width},80},,}}" ]]
+  [[ "${output}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#(${tool} status kube),#{?#{e|>=:#{client_width},80},#(${tool} status kube medium),}}#{?#{e|>=:#{client_width},100},#(${tool} status context),#{?#{e|>=:#{client_width},80},,}}" ]]
 }
 
 @test "plan - a setting given in the environment rides on every key and every job" {
   # Arrange
   local tool
   tool=$(tool_path)
+  var @revamped_breakpoints off
   var status-left '#{kube_context}'
 
   # Act
@@ -175,6 +176,7 @@ logged() {
 @test "plan - apply sends every binding and status line in one tmux call" {
   # Arrange
   option popup_key P
+  var @revamped_breakpoints off
   var status-right '#{kube}'
 
   # Act

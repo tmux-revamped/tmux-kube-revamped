@@ -114,7 +114,7 @@ set -g @kube_revamped_popup_key 'K'
 | :-------- | :------------- |
 | `kube-revamped apply` | キーを割り当て、プレースホルダーを今すぐ置き換えます。プラグインの読み込み時にエントリーポイントが実行します |
 | `kube-revamped list` | `apply` が送るコマンドをすべて表示し、何も変更しません。`--json` で 1 つのオブジェクトを出力します |
-| `kube-revamped status NAME` | プレースホルダーを 1 つ出力します。`kube`、`context`、`namespace` のいずれかで、ステータスラインが実行します |
+| `kube-revamped status NAME [FORM]` | プレースホルダーを 1 つ出力します。`kube`、`context`、`namespace` のいずれかで、`medium`または`compact`を付けるとその形で出力します。ステータスラインが実行します |
 | `kube-revamped refresh` | kubeconfig を今すぐ読み、見つけた内容を表示します |
 | `kube-revamped use-context NAME` | kubectl のコンテキストを切り替えます |
 | `kube-revamped use-namespace NAME` | 現在のコンテキストの名前空間を設定します |
@@ -158,7 +158,7 @@ set -g @kube_revamped_popup_key 'K'
 
 ### ステータスの幅
 
-狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@kube_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@kube_revamped_compact`が挙げるものだけを表示します。名前は`kube`、`context`、`namespace`です。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+狭いクライアントはまず短い形で描き、さらに狭いとプレースホルダーを隠すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。ミディアムの形ではセグメントがアイコンの文字、クラスターとユーザーを省き、コンパクトの形ではコンテキストだけにして警告マークと本番の色は残し、12文字より長いコンテキストや名前空間は12文字に切り詰めます。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@kube_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@kube_revamped_compact`が挙げるものだけを表示します。名前は`kube`、`context`、`namespace`です。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
