@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.2.0](https://github.com/tmux-revamped/tmux-kube-revamped/compare/v3.1.1...v3.2.0) (2026-12-21)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([7c90ef1](https://github.com/tmux-revamped/tmux-kube-revamped/commit/7c90ef115c8e4709c41a2e879c195d8cfa1f059e))
+* offer no file after a fish option's value ([7d94d6a](https://github.com/tmux-revamped/tmux-kube-revamped/commit/7d94d6afca04717ad600273ceafe98c71ad752ac))
+
+### Features
+
+* draw shorter kube forms on narrow clients ([dc0d1e6](https://github.com/tmux-revamped/tmux-kube-revamped/commit/dc0d1e6f73ce4cabb739f1fb37258a7c70d52b10))
+* drop the namespace on narrow clients ([2803bb0](https://github.com/tmux-revamped/tmux-kube-revamped/commit/2803bb0e4de84993d566aad7318b6f55b16d5808))
+
 ## [3.1.1](https://github.com/tmux-revamped/tmux-kube-revamped/compare/v3.1.0...v3.1.1) (2026-11-30)
 
 ### Bug Fixes
